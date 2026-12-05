@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>PochiMap - Find your way, enjoy your day!</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!-- Màn hình chờ -->
+    <div id="loading-screen">
+      <div class="loading-content">
+        <img
+          src="/assets/characters/pochi.png"
+          alt="Linh vật Pochi"
+          class="loading-mascot"
+        />
+
+        <h1 class="loading-title">PochiMap</h1>
+
+        <p
+          class="loading-slogan"
+          data-vi="Tìm đúng đường, tận hưởng ngày vui!"
+          data-en="Find your way, enjoy your day!"
+        >
+          Tìm đúng đường, tận hưởng ngày vui!
+        </p>
+
+        <div class="loading-bar"></div>
+
+        <p
+          class="loading-text"
+          data-vi="Đang chuẩn bị hành trình của bạn..."
+          data-en="Preparing your journey..."
+        >
+          Đang chuẩn bị hành trình của bạn...
+        </p>
+      </div>
+    </div>
+
+    <div class="app-container" id="home">
+      <!-- Thanh đầu trang -->
+      <header class="header">
+        <div class="logo-area">
+          <div class="logo-box">HCMUE</div>
+          <div class="logo-box">CNTT</div>
+
+          <div class="website-name">
+            <h1 data-vi="PochiMap" data-en="PochiMap">PochiMap</h1>
+
+            <p
+              data-vi="Tìm đúng đường, tận hưởng ngày vui!"
+              data-en="Find your way, enjoy your day!"
+            >
+              Find your way, enjoy your day!
+            </p>
+          </div>
+        </div>
+
+        <nav class="header-menu">
+          <button
+            id="language-button"
+            type="button"
+            data-vi="VI | EN"
+            data-en="EN | VI"
+          >
+            VI | EN
+          </button>
+
+          <a
+            href="#home"
+            class="home-button"
+            data-vi="Trang chủ"
+            data-en="Home"
+          >
+            Trang chủ
+          </a>
+        </nav>
+      </header>
+
+      <!-- Nội dung chính -->
+      <main class="main-content">
+        <!-- Bảng tìm đường -->
+        <section class="search-panel">
+          <h2
+            data-vi="Tìm đường cùng Pochi ♡"
+            data-en="Find your way with Pochi ♡"
+          >
+            Tìm đường cùng Pochi ♡
+          </h2>
+
+          <p
+            class="description"
+            data-vi="Tìm đúng đường, tận hưởng ngày vui!"
+            data-en="Find your way, enjoy your day!"
+          >
+            Tìm đúng đường, tận hưởng ngày vui!
+          </p>
+
+          <!-- Điểm xuất phát -->
+          <div class="input-group">
+            <label
+              for="start"
+              data-vi="Điểm xuất phát"
+              data-en="Starting point"
+            >
+              Điểm xuất phát
+            </label>
+
+            <div class="route-input-wrapper">
+              <input
+                type="text"
+                id="start"
+                list="start-suggestions"
+                placeholder="Bạn đang ở đâu?"
+                data-placeholder-vi="Bạn đang ở đâu?"
+                data-placeholder-en="Where are you?"
+              />
+
+              <button
+                type="button"
+                id="current-location-button"
+                class="input-action-button location-action"
+                title="Sử dụng vị trí hiện tại"
+                aria-label="Sử dụng vị trí hiện tại"
+              >
+                <span class="location-icon">➤</span>
+              </button>
+
+              <button
+                type="button"
+                id="clear-start"
+                class="input-action-button clear-action"
+                aria-label="Xóa điểm xuất phát"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <datalist id="start-suggestions"></datalist>
+
+          <!-- Điểm đến -->
+          <div class="input-group">
+            <label for="end" data-vi="Điểm đến" data-en="Destination">
+              Điểm đến
+            </label>
+
+            <div class="route-input-wrapper">
+              <input
+                type="text"
+                id="end"
+                list="end-suggestions"
+                placeholder="Bạn muốn đi đâu?"
+                data-placeholder-vi="Bạn muốn đi đâu?"
+                data-placeholder-en="Where do you want to go?"
+              />
+
+              <button
+                type="button"
+                id="clear-end"
+                class="input-action-button clear-action"
+                aria-label="Xóa điểm đến"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+
+          <datalist id="end-suggestions"></datalist>
+
+          <!-- Chế độ tìm đường -->
+          <div class="input-group">
+            <label
+              for="route-mode"
+              data-vi="Chế độ tìm đường"
+              data-en="Route mode"
+            >
+              Chế độ tìm đường
+            </label>
+
+            <select id="route-mode">
+              <option
+                value="distance"
+                data-vi="Đường ngắn nhất"
+                data-en="Shortest distance"
+              >
+                Đường ngắn nhất
+              </option>
+
+              <option
+                value="time"
+                data-vi="Đường nhanh nhất"
+                data-en="Fastest route"
+              >
+                Đường nhanh nhất
+              </option>
+            </select>
+          </div>
+
+          <!-- Lời mời khám phá địa điểm -->
+          <div id="explore-prompt" class="explore-prompt" hidden>
+            <div class="explore-prompt-content">
+              <img
+                src="/assets/characters/pochi.png"
+                alt="Pochi"
+                class="explore-mascot"
+              />
+
+              <div class="explore-prompt-text">
+                <h3 data-vi="Khám phá địa điểm ♡" data-en="Explore places ♡">
+                  Khám phá địa điểm ♡
+                </h3>
+
+                <p
+                  data-vi="Bạn có muốn thêm địa điểm ghé thăm trước khi đến trường hoặc về nhà không?"
+                  data-en="Would you like to add a stop before reaching school or home?"
+                >
+                  Bạn có muốn thêm địa điểm ghé thăm trước khi đến trường hoặc
+                  về nhà không?
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="explore-places-button"
+              data-vi="＋ Khám phá địa điểm"
+              data-en="＋ Explore places"
+            >
+              ＋ Khám phá địa điểm
+            </button>
+          </div>
+
+          <!-- Nút tìm đường -->
+          <button
+            id="find-route"
+            type="button"
+            data-vi="Tìm đường ngay ♡"
+            data-en="Find a route ♡"
+          >
+            Tìm đường ngay ♡
+          </button>
+
+          <!-- Kết quả hành trình -->
+          <div id="route-result" class="route-result">
+            <p
+              data-vi="Kết quả hành trình sẽ xuất hiện tại đây."
+              data-en="Your route results will appear here."
+            >
+              Kết quả hành trình sẽ xuất hiện tại đây.
+            </p>
+          </div>
+        </section>
+
+        <!-- Khu vực bản đồ -->
+        <section class="map-section">
+          <div class="map-heading">
+            <h2 data-vi="Bản đồ của bạn" data-en="Your map">Bản đồ của bạn</h2>
+
+            <p data-vi="Thành phố Hồ Chí Minh" data-en="Ho Chi Minh City">
+              Thành phố Hồ Chí Minh
+            </p>
+          </div>
+
+          <div class="map-container">
+            <button
+              id="my-location-button"
+              type="button"
+              data-vi="Vị trí của tôi"
+              data-en="My location"
+            >
+              Vị trí của tôi
+            </button>
+
+            <div id="map"></div>
+
+            <button
+              id="fullscreen-map-button"
+              type="button"
+              aria-label="Mở bản đồ toàn màn hình"
+            >
+              ⛶
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Chân trang -->
+      <footer class="footer">
+        <p data-vi="Đồ án môn Lý thuyết đồ thị" data-en="Graph Theory Project">
+          Đồ án môn Lý thuyết đồ thị
+        </p>
+
+        <p
+          data-vi="Trường Đại học Sư phạm TP. Hồ Chí Minh"
+          data-en="Ho Chi Minh City University of Education"
+        >
+          Trường Đại học Sư phạm TP. Hồ Chí Minh
+        </p>
+
+        <p
+          data-vi="Khoa Công nghệ thông tin"
+          data-en="Faculty of Information Technology"
+        >
+          Khoa Công nghệ thông tin
+        </p>
+      </footer>
+    </div>
+
+    <!-- POPUP CHỌN ĐỊA ĐIỂM -->
+    <div
+      id="place-modal"
+      class="place-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="place-modal-title"
+      hidden
+    >
+      <!-- Lớp nền phía sau Popup -->
+      <div id="place-modal-overlay" class="place-modal-overlay"></div>
+
+      <!-- Nội dung Popup -->
+      <div class="place-modal-content">
+        <!-- Tiêu đề Popup -->
+        <div class="place-modal-header">
+          <div>
+            <h2
+              id="place-modal-title"
+              data-vi="Chọn địa điểm ghé thăm ♡"
+              data-en="Choose places to visit ♡"
+            >
+              Chọn địa điểm ghé thăm ♡
+            </h2>
+
+            <p
+              data-vi="Chọn những nơi bạn muốn ghé qua trên hành trình."
+              data-en="Choose places you want to visit along your route."
+            >
+              Chọn những nơi bạn muốn ghé qua trên hành trình.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="close-place-modal"
+            class="close-place-modal"
+            aria-label="Đóng cửa sổ"
+          >
+            ×
+          </button>
+        </div>
+
+        <!-- Tìm kiếm địa điểm trực tiếp -->
+        <div class="direct-place-search" id="direct-search-section">
+          <div class="collapsible-heading">
+            <div>
+              <h3
+                data-vi="Tìm địa điểm bạn muốn đến ♡"
+                data-en="Search for a place ♡"
+              >
+                Tìm địa điểm bạn muốn đến ♡
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              class="collapse-section-button"
+              id="toggle-direct-search"
+              aria-expanded="true"
+              aria-controls="direct-search-content"
+              aria-label="Thu gọn tìm kiếm"
+            >
+              −
+            </button>
+          </div>
+
+          <div id="direct-search-content">
+            <div class="direct-search-box">
+              <span class="direct-search-icon">⌕</span>
+
+              <input
+                type="text"
+                id="direct-place-search"
+                autocomplete="off"
+                placeholder="Nhập tên địa điểm hoặc địa chỉ..."
+                data-placeholder-vi="Nhập tên địa điểm hoặc địa chỉ..."
+                data-placeholder-en="Enter a place name or address..."
+                aria-label="Tìm kiếm địa điểm"
+              />
+
+              <button
+                type="button"
+                id="clear-direct-search"
+                class="input-action-button clear-action"
+                aria-label="Xóa nội dung tìm kiếm"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+
+            <p
+              class="direct-search-hint"
+              data-vi="Ví dụ: Nhà sách, công viên, quán ăn, số nhà và tên đường..."
+              data-en="Example: Bookstore, park, restaurant, house number and street..."
+            >
+              Ví dụ: Nhà sách, công viên, quán ăn, số nhà và tên đường...
+            </p>
+
+            <div
+              id="direct-place-search-results"
+              class="direct-place-search-results"
+              role="listbox"
+              aria-label="Kết quả tìm kiếm địa điểm"
+              hidden
+            ></div>
+          </div>
+        </div>
+
+        <!-- Khu vực danh mục địa điểm -->
+        <div class="category-section" id="category-section" hidden>
+          <div class="category-heading">
+            <div>
+              <h3 data-vi="Danh mục địa điểm ♡" data-en="Place categories ♡">
+                Danh mục địa điểm ♡
+              </h3>
+
+              <p
+                data-vi="Bạn có thể chọn một hoặc nhiều danh mục."
+                data-en="You can choose one or more categories."
+              >
+                Bạn có thể chọn một hoặc nhiều danh mục.
+              </p>
+            </div>
+
+            <div class="category-heading-actions">
+              <button
+                type="button"
+                class="collapse-section-button"
+                id="toggle-category-section"
+                aria-expanded="true"
+                aria-controls="category-content"
+                aria-label="Thu gọn danh mục"
+              >
+                −
+              </button>
+            </div>
+          </div>
+
+          <div id="category-content">
+            <!-- Danh sách danh mục -->
+            <div id="place-categories" class="place-categories"></div>
+
+            <p
+              id="selected-category-count"
+              class="selected-category-count"
+              data-vi="Đã chọn 0 danh mục"
+              data-en="0 categories selected"
+            >
+              Đã chọn 0 danh mục
+            </p>
+
+            <!-- Kết quả tìm kiếm theo danh mục -->
+            <div
+              id="place-results-section"
+              class="place-results-section"
+              hidden
+            >
+              <div class="place-results-heading">
+                <h3
+                  data-vi="Địa điểm quanh hành trình ♡"
+                  data-en="Places along your route ♡"
+                >
+                  Địa điểm quanh hành trình ♡
+                </h3>
+
+                <span id="place-results-count">0 địa điểm</span>
+              </div>
+
+              <div id="place-results" class="place-results"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút bỏ chọn tất cả -->
+        <div class="place-modal-footer">
+          <button
+            type="button"
+            id="clear-categories"
+            data-vi="Bỏ chọn tất cả"
+            data-en="Clear all"
+          >
+            Bỏ chọn tất cả
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

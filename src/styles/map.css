@@ -1,0 +1,220 @@
+#map {
+  width: 100%;
+  height: clamp(350px, calc(100vh - 370px), 650px);
+  min-height: 350px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* La bàn PochiMap */
+.compass-control {
+  width: 48px;
+  height: 58px;
+  background: white;
+  border-radius: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.compass-arrow {
+  color: #e879a8;
+  font-size: 27px;
+  line-height: 25px;
+}
+
+.compass-label {
+  color: #555;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* Nút mở bản đồ toàn màn hình */
+#fullscreen-map-button {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  z-index: 1000;
+
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 12px;
+  background: white;
+  color: #e879a8;
+
+  font-size: 25px;
+  cursor: pointer;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#fullscreen-map-button:hover {
+  background: #fff0f6;
+}
+
+.map-container {
+  position: relative;
+  width: 100%;
+}
+
+/* Bản đồ toàn màn hình */
+.map-container.map-fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+
+  z-index: 9999;
+  background: white;
+  border-radius: 0;
+}
+
+.map-container.map-fullscreen #map {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.map-container.map-fullscreen #my-location-button {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 1000;
+}
+
+/* Nút vị trí của tôi */
+#my-location-button {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 10px 16px;
+  border: 1px solid #f5c5d8;
+  border-radius: 25px;
+
+  background: #fff7fa;
+  color: #d96896;
+
+  font-family: "Baloo 2", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+
+  box-shadow: 0 2px 8px rgba(220, 120, 160, 0.18);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#my-location-button::before {
+  content: "➤";
+  display: inline-block;
+  font-size: 19px;
+  color: #e879a8;
+  transform: rotate(-45deg);
+  line-height: 1;
+}
+
+#my-location-button:hover {
+  background: #ffe8f1;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(220, 120, 160, 0.25);
+}
+
+/* Nút vị trí trên điện thoại */
+@media (max-width: 600px) {
+  #my-location-button {
+    top: 12px;
+    left: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  #my-location-button::before {
+    font-size: 18px;
+  }
+}
+
+/* Điều chỉnh vị trí nút zoom của Leaflet */
+.leaflet-top.leaflet-left {
+  top: 65px;
+}
+
+/* Điều chỉnh bản đồ để vừa màn hình máy tính */
+@media (min-width: 769px) {
+  #map {
+    height: clamp(320px, calc(100vh - 420px), 650px);
+  }
+}
+
+/* Cân đối bản đồ trên màn hình máy tính */
+@media (min-width: 769px) {
+  #map {
+    height: 40vh;
+    min-height: 300px;
+    max-height: 400px;
+  }
+}
+
+/* ==============================
+   POCHIMAP - BIỂU TƯỢNG ĐIỂM DỪNG
+   ============================== */
+
+.pochi-stop-marker {
+  background: transparent;
+  border: none;
+}
+
+.pochi-stop-marker-inner {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e88db4;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 8px;
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 9px rgba(180, 85, 130, 0.3);
+}
+
+.pochi-stop-marker-inner span {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  transform: rotate(45deg);
+}
+
+.pochi-stop-heart {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  color: #d85d91;
+  font-size: 13px;
+  transform: rotate(45deg);
+  text-shadow: 0 1px 2px #fff;
+}
+
+/* Nội dung popup */
+.leaflet-popup-content {
+  font-family: "Baloo 2", sans-serif;
+  color: #92506f;
+  font-size: 13px;
+}
