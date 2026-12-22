@@ -1204,6 +1204,11 @@ export async function loginWithGoogle() {
       message: getTexts().loginSuccess,
     });
   } catch (error) {
+    console.error("PochiMap - Firebase Login Error:", {
+      code: error?.code,
+      message: error?.message,
+    });
+
     const cancelled = isAuthenticationCancelled(error);
 
     const message = getFirebaseErrorMessage(error);
