@@ -4823,3 +4823,12 @@ summary:focus-visible,
     padding: 8px 12px;
   }
 }
+/* Tránh bảng dẫn đường che nút toàn màn hình */
+@media (max-width: 768px) {
+  .map-container:has(#navigation-panel:not([hidden])) #fullscreen-map-button {
+    top: 76px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+  }
+}
