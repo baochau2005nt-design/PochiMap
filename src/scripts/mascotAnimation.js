@@ -190,7 +190,7 @@ export function getMascotAnimations(theme = getCurrentTheme()) {
 
 // 15. KIỂM TRA GIẢM CHUYỂN ĐỘNG
 function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return false;
 }
 
 // 16. KIỂM TRA PHẦN TỬ ẢNH
@@ -884,15 +884,6 @@ function restoreMascotTrigger(state) {
 
 // 52. XỬ LÝ NHẤN LINH VẬT
 function handleMascotClick(event, state) {
-  alert(
-    "Reduced motion: " +
-      prefersReducedMotion() +
-      "\nDocument hidden: " +
-      document.hidden +
-      "\nDisabled: " +
-      state.trigger.matches(":disabled, [aria-disabled='true']"),
-  );
-
   if (event.defaultPrevented || state.isDestroyed) {
     return;
   }
@@ -939,9 +930,7 @@ function handlePageVisibility(state) {
 
 // 55. XỬ LÝ GIẢM CHUYỂN ĐỘNG
 function handleMotionPreference(event, state) {
-  if (event.matches && (state.isPlaying || state.isLoading)) {
-    stopMascotAnimation(state.image);
-  }
+  // Không ngắt hoạt ảnh do người dùng chủ động phát.
 }
 
 // 56. GẮN CÁC SỰ KIỆN

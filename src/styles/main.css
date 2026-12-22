@@ -3992,19 +3992,8 @@ summary:focus-visible,
 
   .loading-mascot,
   .loading-bar,
-  .header-mascot-button,
-  .header-mascot,
-  .mascot-heart,
   .location-action .location-icon {
     animation: none !important;
-  }
-
-  .mascot-heart {
-    display: none;
-  }
-
-  .header-mascot-button {
-    transform: none;
   }
 
   .navigation-progress-bar {
