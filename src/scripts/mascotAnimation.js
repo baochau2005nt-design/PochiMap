@@ -392,6 +392,34 @@ async function loadMascotImage(url) {
   return request;
 }
 
+// 25A. TẢI TRƯỚC HOẠT ẢNH LINH VẬT
+async function preloadMascotAnimations(theme) {
+  if (prefersReducedMotion() || document.hidden) {
+    return;
+  }
+
+  const character = getCharacter(theme);
+
+  for (const animation of character.animations) {
+    if (animation.type !== "image") {
+      continue;
+    }
+
+    // Dừng tải nếu người dùng đã đổi nhân vật.
+    if (getCurrentTheme() !== theme) {
+      return;
+    }
+
+    try {
+      const imageUrl = getAnimationImage(theme, animation);
+
+      await loadMascotImage(imageUrl);
+    } catch {
+      // Ảnh tải thất bại sẽ được xử lý khi phát.
+    }
+  }
+}
+
 // 26. XÓA BỘ NHỚ ẢNH
 export function clearMascotImageCache() {
   imageCache.clear();
@@ -856,6 +884,15 @@ function restoreMascotTrigger(state) {
 
 // 52. XỬ LÝ NHẤN LINH VẬT
 function handleMascotClick(event, state) {
+  alert(
+    "Reduced motion: " +
+      prefersReducedMotion() +
+      "\nDocument hidden: " +
+      document.hidden +
+      "\nDisabled: " +
+      state.trigger.matches(":disabled, [aria-disabled='true']"),
+  );
+
   if (event.defaultPrevented || state.isDestroyed) {
     return;
   }
@@ -866,7 +903,6 @@ function handleMascotClick(event, state) {
 
   void playMascotAnimation(state.image);
 }
-
 // 53. XỬ LÝ BÀN PHÍM
 function handleMascotKeydown(event, state) {
   if (isNativeInteractiveElement(state.trigger)) {
