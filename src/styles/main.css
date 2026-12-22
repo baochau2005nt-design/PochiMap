@@ -471,7 +471,7 @@ summary:focus-visible,
 }
 
 /* Hoạt ảnh nhảy tại chỗ */
-.header-mascot-button.mascot-jump .header-mascot {
+.header-mascot.mascot-jump {
   animation: mascot-jump 0.65s ease-in-out 3;
 }
 

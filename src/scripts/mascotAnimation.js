@@ -11,8 +11,7 @@ const DEFAULT_THEME = "pink";
 
 const DEFAULT_DURATION = 2500;
 
-const JUMP_DURATION = 650;
-
+const JUMP_DURATION = 1950;
 const HEART_DURATION = 1200;
 
 const IMAGE_LOAD_TIMEOUT = 5000;
@@ -529,14 +528,12 @@ async function playImageAnimation(state, animation, requestId) {
   try {
     await loadMascotImage(imageUrl);
 
-    // Không sử dụng kết quả tải ảnh cũ nếu người dùng đã đổi chủ đề.
     if (!isCurrentAnimationRequest(state, requestId)) {
       return false;
     }
 
     if (prefersReducedMotion() || document.hidden) {
       finishMascotAnimation(state, requestId);
-
       return false;
     }
 
@@ -554,9 +551,22 @@ async function playImageAnimation(state, animation, requestId) {
 
     console.warn("PochiMap - Không thể phát hoạt ảnh:", error.message);
 
-    finishMascotAnimation(state, requestId);
+    if (prefersReducedMotion() || document.hidden) {
+      finishMascotAnimation(state, requestId);
+      return false;
+    }
 
-    return false;
+    // Sử dụng hiệu ứng nhảy nếu không tải được ảnh động.
+    return playEffectAnimation(
+      state,
+      {
+        id: "jump",
+        type: "effect",
+        className: "mascot-jump",
+        duration: JUMP_DURATION,
+      },
+      requestId,
+    );
   }
 }
 
@@ -940,16 +950,23 @@ function bindMascotEvents(state) {
     handleMotionPreference(event, state);
   };
 
-  motionPreference.addEventListener("change", motionHandler);
+  // Hỗ trợ cả trình duyệt mới và trình duyệt cũ.
+  if (typeof motionPreference.addEventListener === "function") {
+    motionPreference.addEventListener("change", motionHandler);
+  } else if (typeof motionPreference.addListener === "function") {
+    motionPreference.addListener(motionHandler);
+  }
 
   // Gỡ sự kiện khi hủy linh vật.
   signal.addEventListener(
     "abort",
-
     () => {
-      motionPreference.removeEventListener("change", motionHandler);
+      if (typeof motionPreference.removeEventListener === "function") {
+        motionPreference.removeEventListener("change", motionHandler);
+      } else if (typeof motionPreference.removeListener === "function") {
+        motionPreference.removeListener(motionHandler);
+      }
     },
-
     { once: true },
   );
 

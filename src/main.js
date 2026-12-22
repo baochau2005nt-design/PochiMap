@@ -92,6 +92,7 @@ import {
 // 11. IMPORT TRANG HOME
 import {
   initHome,
+  useSavedSchool,
   getHomeProfile,
   getEndpointSavedLocation,
   clearEndpointSavedLocation,
@@ -1616,20 +1617,60 @@ function handleAppHomeChange(detail) {
   }
 }
 
+// LƯU VÀ KHÔI PHỤC ĐIỂM ĐẾN
+const DESTINATION_STORAGE_KEY = "pochiDestination";
+
+function saveDestination() {
+  try {
+    const value = endInput?.value.trim() || "";
+
+    if (value) {
+      localStorage.setItem(DESTINATION_STORAGE_KEY, value);
+    } else {
+      localStorage.removeItem(DESTINATION_STORAGE_KEY);
+    }
+  } catch (error) {
+    console.warn("Không thể lưu điểm đến:", error);
+  }
+}
+
+function restoreDestination() {
+  if (!endInput || isHomePageVisible()) return;
+
+  try {
+    const value = localStorage.getItem(DESTINATION_STORAGE_KEY)?.trim();
+
+    if (value) {
+      if (endInput.value.trim() !== value) {
+        endInput.value = value;
+        clearEndpointSavedLocation("end");
+        resetEndpointState("end", value);
+        handleJourneyEndpointChange("end");
+      }
+    } else {
+      useSavedSchool("end", { notify: false });
+    }
+
+    synchronizeSavedEndpoints();
+    updateClearButtons();
+    updateEndpointMarkers();
+  } catch (error) {
+    console.warn("Không thể khôi phục điểm đến:", error);
+  }
+}
+
 // 100. KHỞI TẠO TRANG HOME
 function setupHome() {
   // Home quản lý việc lưu nhà/trường và chuyển chế độ hành trình.
   // main.js quản lý sự kiện nhập địa chỉ và đổi chiều.
   const result = initHome({
     bindSwap: false,
-
     bindJourneyInputs: false,
   });
 
   if (!result?.success) {
     console.warn(
       "PochiMap - Không thể khởi tạo Home:",
-
       result?.missingElements || [],
     );
 
@@ -1645,6 +1686,8 @@ function setupHome() {
   );
 
   synchronizeSavedEndpoints();
+
+  restoreDestination();
 
   updateHomeButton();
 
@@ -1970,6 +2013,9 @@ function setupApplicationInterface(signal) {
 
   setupHome();
 
+  window.addEventListener("pagehide", saveDestination, {
+    signal,
+  });
   setupLanguageEvents(signal);
 
   setupVehicleSelector(signal);
