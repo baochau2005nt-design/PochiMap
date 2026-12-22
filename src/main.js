@@ -8757,7 +8757,6 @@ function handleStopNavigation(options = {}) {
     const confirmed = window.confirm(
       translate(
         "Bạn có muốn kết thúc dẫn đường không?",
-
         "Do you want to end navigation?",
       ),
     );
@@ -8769,7 +8768,6 @@ function handleStopNavigation(options = {}) {
 
   navigationModule.stopNavigation({
     clearRoute: true,
-
     source: "user",
   });
 
@@ -8781,9 +8779,17 @@ function handleStopNavigation(options = {}) {
 
   navigationLastStepIndex = -1;
 
-  setNavigationControlsLocked(false);
+  isStartingNavigation = false;
 
   restoreOriginalNavigationRoute();
+
+  setNavigationControlsLocked(false);
+
+  updateNavigationControlLock();
+
+  updateVehicleButtons();
+
+  updateRouteButtonState();
 
   updateNavigationAvailability();
 
