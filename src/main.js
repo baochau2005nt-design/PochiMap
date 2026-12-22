@@ -8187,11 +8187,7 @@ function setNavigationControlsLocked(locked) {
       }
 
       if (!navigationLockedControls.has(element)) {
-        navigationLockedControls.set(
-          element,
-
-          element.disabled,
-        );
+        navigationLockedControls.set(element, element.disabled);
       }
 
       element.disabled = true;
@@ -8207,6 +8203,15 @@ function setNavigationControlsLocked(locked) {
   }
 
   document.documentElement.classList.toggle("is-navigating", locked);
+
+  // Cập nhật lại trạng thái điều khiển khi mở khóa.
+  if (!locked) {
+    updateNavigationControlLock();
+
+    updateHomeButton();
+
+    updateNavigationAvailability();
+  }
 
   updatePlaceControlLock();
 
