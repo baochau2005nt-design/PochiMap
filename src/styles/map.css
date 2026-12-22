@@ -1,99 +1,105 @@
+/* POCHIMAP - MAP.CSS */
+/* 1. Hiển thị bản đồ */
+/* Chiều rộng, chiều cao và bố cục bản đồ được quản lý trong main.css.*/
 #map {
-  width: 100%;
-  height: clamp(350px, calc(100vh - 370px), 650px);
-  min-height: 350px;
-  border-radius: 20px;
-  overflow: hidden;
+  background: #f0edef;
+  font-family: var(--font-main);
 }
 
-/* La bàn PochiMap */
+/* Bảo vệ kích thước ảnh bản đồ Leaflet */
+#map .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* 2. La bàn PochiMap */
 .compass-control {
-  width: 48px;
-  height: 58px;
-  background: white;
-  border-radius: 25px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+
+  width: 48px;
+  height: 58px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 25px;
+
+  box-shadow: var(--shadow);
+
+  cursor: pointer;
+  user-select: none;
+
+  transition:
+    background-color var(--transition),
+    border-color var(--transition);
+}
+
+.compass-control:hover {
+  background: var(--surface-selected);
+  border-color: var(--primary);
 }
 
 .compass-arrow {
-  color: #e879a8;
+  color: var(--primary-dark);
+
   font-size: 27px;
   line-height: 25px;
+
+  transform-origin: center;
+  pointer-events: none;
 }
 
 .compass-label {
-  color: #555;
+  color: var(--text-secondary);
+
   font-size: 11px;
-  font-weight: bold;
+  font-weight: 800;
+
+  pointer-events: none;
 }
 
-/* Nút mở bản đồ toàn màn hình */
+/* 3. Nút toàn màn hình */
 #fullscreen-map-button {
   position: absolute;
-  bottom: 15px;
   right: 15px;
+  bottom: 26px;
   z-index: 1000;
 
-  width: 42px;
-  height: 42px;
-
-  border: none;
-  border-radius: 12px;
-  background: white;
-  color: #e879a8;
-
-  font-size: 25px;
-  cursor: pointer;
-
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  padding: 0;
+
+  font-size: 25px;
+  line-height: 1;
+
+  cursor: pointer;
+  user-select: none;
 }
 
-#fullscreen-map-button:hover {
-  background: #fff0f6;
+#fullscreen-map-button:active {
+  transform: scale(0.96);
 }
 
-.map-container {
-  position: relative;
-  width: 100%;
+/* 4. Chế độ toàn màn hình */
+/* Kích thước và vị trí toàn màn hình được quản lý trong main.css.*/
+body:has(.map-container.map-fullscreen) {
+  overflow: hidden;
 }
 
-/* Bản đồ toàn màn hình */
-.map-container.map-fullscreen {
-  position: fixed;
-  top: 0;
-  left: 0;
+.map-fullscreen #fullscreen-map-button {
+  right: max(15px, env(safe-area-inset-right));
 
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-
-  z-index: 9999;
-  background: white;
-  border-radius: 0;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 12px));
 }
 
-.map-container.map-fullscreen #map {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-}
-
-.map-container.map-fullscreen #my-location-button {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 1000;
-}
-
-/* Nút vị trí của tôi */
+/* 5. Nút vị trí của tôi */
 #my-location-button {
   position: absolute;
   top: 15px;
@@ -105,77 +111,108 @@
   justify-content: center;
   gap: 7px;
 
+  min-height: 40px;
   padding: 10px 16px;
-  border: 1px solid #f5c5d8;
-  border-radius: 25px;
 
-  background: #fff7fa;
-  color: #d96896;
-
-  font-family: "Baloo 2", sans-serif;
+  font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.4;
 
-  box-shadow: 0 2px 8px rgba(220, 120, 160, 0.18);
+  white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  user-select: none;
 }
 
+/* Giữ nguyên ký hiệu định vị */
 #my-location-button::before {
   content: "➤";
+
   display: inline-block;
+  flex-shrink: 0;
+
+  color: var(--primary-dark);
+
   font-size: 19px;
-  color: #e879a8;
-  transform: rotate(-45deg);
   line-height: 1;
+
+  transform: rotate(-45deg);
+  pointer-events: none;
 }
 
-#my-location-button:hover {
-  background: #ffe8f1;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(220, 120, 160, 0.25);
+/* Trạng thái đang xác định vị trí */
+#my-location-button[aria-busy="true"] {
+  cursor: wait;
 }
 
-/* Nút vị trí trên điện thoại */
-@media (max-width: 600px) {
-  #my-location-button {
-    top: 12px;
-    left: 12px;
-    padding: 8px 12px;
-    font-size: 13px;
-    gap: 5px;
+#my-location-button[aria-busy="true"]::before {
+  animation: map-location-pulse 1s ease-in-out infinite;
+}
+
+@keyframes map-location-pulse {
+  0%,
+  100% {
+    opacity: 1;
   }
 
-  #my-location-button::before {
-    font-size: 18px;
+  50% {
+    opacity: 0.4;
   }
 }
 
-/* Điều chỉnh vị trí nút zoom của Leaflet */
-.leaflet-top.leaflet-left {
+.map-fullscreen #my-location-button {
+  top: max(15px, env(safe-area-inset-top));
+  left: max(15px, env(safe-area-inset-left));
+}
+
+/* 6. Nút phóng to và thu nhỏ */
+/* Chừa khoảng trống cho nút định vị */
+#map .leaflet-top.leaflet-left {
   top: 65px;
 }
 
-/* Điều chỉnh bản đồ để vừa màn hình máy tính */
-@media (min-width: 769px) {
-  #map {
-    height: clamp(320px, calc(100vh - 420px), 650px);
-  }
+#map .leaflet-control-zoom {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
-/* Cân đối bản đồ trên màn hình máy tính */
-@media (min-width: 769px) {
-  #map {
-    height: 40vh;
-    min-height: 300px;
-    max-height: 400px;
-  }
+#map .leaflet-control-zoom a {
+  color: var(--primary-dark);
+  background: var(--surface);
+
+  transition: background-color var(--transition);
 }
 
-/* ==============================
-   POCHIMAP - BIỂU TƯỢNG ĐIỂM DỪNG
-   ============================== */
+#map .leaflet-control-zoom a:first-child {
+  border-bottom: 1px solid var(--border);
+}
 
+#map .leaflet-control-zoom a:hover {
+  background: var(--surface-selected);
+}
+
+#map .leaflet-control-zoom a.leaflet-disabled {
+  color: var(--text-muted);
+  background: var(--surface-soft);
+
+  cursor: default;
+}
+
+/* 7. Marker xuất phát và điểm đến */
+.pochi-start-marker,
+.pochi-destination-marker {
+  background: transparent;
+  border: none;
+
+  object-fit: contain;
+
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
+}
+
+/* 8. Marker điểm dừng */
 .pochi-stop-marker {
   background: transparent;
   border: none;
@@ -183,38 +220,257 @@
 
 .pochi-stop-marker-inner {
   position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+}
+
+/* Ảnh marker WebP */
+.pochi-stop-marker-image {
+  display: block;
+
   width: 38px;
-  height: 38px;
+  height: 46px;
+
+  max-width: none;
+  max-height: none;
+
+  object-fit: contain;
+  object-position: center bottom;
+
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
+
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Số thứ tự điểm dừng */
+.pochi-stop-marker-number {
+  position: absolute;
+  top: 32%;
+  left: 50%;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e88db4;
-  border: 3px solid #fff;
-  border-radius: 50% 50% 50% 8px;
-  transform: rotate(-45deg);
-  box-shadow: 0 3px 9px rgba(180, 85, 130, 0.3);
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+
+  color: var(--primary-dark);
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  font-family: var(--font-main);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
 }
 
-.pochi-stop-marker-inner span {
-  color: #fff;
+/* 9. Popup thông tin địa điểm */
+#map .leaflet-popup-content-wrapper {
+  color: var(--text);
+  background: var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: 15px;
+
+  box-shadow: var(--shadow-floating);
+}
+
+#map .leaflet-popup-tip {
+  background: var(--surface);
+}
+
+#map .leaflet-popup-content {
+  max-width: min(260px, calc(100vw - 80px));
+
+  margin: 14px 20px;
+
+  color: var(--text);
+
+  font-family: var(--font-main);
+  font-size: 13px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+#map .leaflet-popup-content strong {
+  color: var(--primary-dark);
   font-size: 14px;
-  font-weight: 700;
-  transform: rotate(45deg);
+  font-weight: 800;
 }
 
-.pochi-stop-heart {
-  position: absolute;
-  top: -9px;
-  right: -7px;
-  color: #d85d91;
-  font-size: 13px;
-  transform: rotate(45deg);
-  text-shadow: 0 1px 2px #fff;
+#map .leaflet-popup-close-button {
+  color: var(--text-secondary);
 }
 
-/* Nội dung popup */
-.leaflet-popup-content {
-  font-family: "Baloo 2", sans-serif;
-  color: #92506f;
+#map .leaflet-popup-close-button:hover {
+  color: var(--primary-dark);
+}
+
+.pochi-marker-popup {
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.pochi-marker-popup-name {
+  color: var(--primary-dark);
+
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pochi-marker-popup-label {
+  color: var(--text-secondary);
   font-size: 13px;
+}
+
+.pochi-marker-popup-address {
+  color: var(--text-secondary);
+  font-size: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+/* 10. Thông tin bản quyền bản đồ */
+#map .leaflet-control-attribution {
+  color: var(--text-secondary);
+  background: var(--surface);
+
+  font-family: var(--font-main);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+#map .leaflet-control-attribution a {
+  color: var(--primary-dark);
+}
+
+/* 11. Tablet và điện thoại */
+@media (max-width: 900px) {
+  #my-location-button {
+    top: 12px;
+    left: 12px;
+
+    min-height: 36px;
+    padding: 8px 12px;
+    gap: 5px;
+
+    font-size: 13px;
+  }
+
+  #my-location-button::before {
+    font-size: 18px;
+  }
+
+  #fullscreen-map-button {
+    right: 12px;
+    bottom: 26px;
+
+    width: 40px;
+    height: 40px;
+
+    font-size: 23px;
+  }
+
+  .compass-control {
+    width: 42px;
+    height: 52px;
+  }
+
+  .compass-arrow {
+    font-size: 24px;
+  }
+
+  #map .leaflet-top.leaflet-left {
+    top: 58px;
+  }
+
+  .map-fullscreen #my-location-button {
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+  }
+
+  .map-fullscreen #fullscreen-map-button {
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  #map .leaflet-control-attribution {
+    font-size: 9px;
+  }
+}
+
+/* 12. Điện thoại nhỏ */
+@media (max-width: 380px) {
+  #my-location-button {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  #fullscreen-map-button {
+    right: 10px;
+  }
+
+  #map .leaflet-popup-content {
+    margin: 12px 16px;
+    font-size: 12px;
+  }
+}
+
+/* 13. Hỗ trợ giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  #my-location-button[aria-busy="true"]::before {
+    animation: none;
+  }
+
+  #fullscreen-map-button:active {
+    transform: none;
+  }
+}
+
+/* LA BÀN XOAY THEO HƯỚNG GPS */
+.compass-control {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.compass-arrow {
+  transform-origin: center;
+  transition: transform 0.2s ease-out;
+}
+
+.compass-control.is-following {
+  background-color: var(--surface-selected);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.compass-control.is-following .compass-arrow {
+  color: var(--primary-dark);
+}
+
+.compass-control:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 3px;
 }

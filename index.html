@@ -1,25 +1,168 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="pink">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fff5f8" />
+    <meta
+      name="description"
+      content="PochiMap - Tìm đường và khám phá những địa điểm thú vị trên hành trình của bạn."
+    />
 
     <title>PochiMap - Find your way, enjoy your day!</title>
 
     <link
-      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap"
+      id="website-favicon"
+      rel="icon"
+      type="image/webp"
+      href="/assets/characters/pochi.webp"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Thiết lập trước khi hiển thị trang -->
+    <script>
+      (() => {
+        const themes = {
+          pink: "#fff5f8",
+          green: "#f1fbf5",
+          blue: "#f0f8ff",
+          yellow: "#fffaf0",
+        };
+
+        try {
+          const root = document.documentElement;
+          const theme = localStorage.getItem("pochiTheme");
+          const language = localStorage.getItem("pochiLanguage");
+
+          root.lang = language === "en" ? "en" : "vi";
+          root.dataset.theme = Object.hasOwn(themes, theme) ? theme : "pink";
+
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute("content", themes[root.dataset.theme]);
+        } catch {
+          // Sử dụng thiết lập mặc định.
+        }
+      })();
+    </script>
+
+    <!-- CSS tối thiểu cho màn hình chờ -->
+    <style>
+      :root {
+        --initial-bg: #fff5f8;
+        --initial-primary: #d77fa5;
+        --initial-border: #ffe1eb;
+        --initial-text: #59434d;
+      }
+
+      :root[data-theme="green"] {
+        --initial-bg: #f1fbf5;
+        --initial-primary: #69a982;
+        --initial-border: #cde9d7;
+        --initial-text: #395747;
+      }
+
+      :root[data-theme="blue"] {
+        --initial-bg: #f0f8ff;
+        --initial-primary: #75acd8;
+        --initial-border: #cce3f4;
+        --initial-text: #3e566e;
+      }
+
+      :root[data-theme="yellow"] {
+        --initial-bg: #fffaf0;
+        --initial-primary: #d4b05e;
+        --initial-border: #f2e2b9;
+        --initial-text: #695b3c;
+      }
+
+      body {
+        margin: 0;
+        background: var(--initial-bg);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      #loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        display: grid;
+        place-items: center;
+        background: var(--initial-bg);
+      }
+
+      .loading-content {
+        padding: 20px;
+        text-align: center;
+        color: var(--initial-text);
+        font-family: "Nunito", sans-serif;
+      }
+
+      .loading-mascot {
+        width: 135px;
+        height: 145px;
+        object-fit: contain;
+      }
+
+      .loading-title {
+        margin: 10px 0 5px;
+        font:
+          800 36px "Baloo 2",
+          sans-serif;
+        color: var(--initial-primary);
+      }
+
+      .loading-slogan,
+      .loading-text {
+        margin: 0;
+      }
+
+      .loading-bar {
+        width: 48px;
+        height: 48px;
+        margin: 20px auto;
+        border: 4px solid var(--initial-border);
+        border-top-color: var(--initial-primary);
+        border-radius: 50%;
+        animation: initial-spin 1s linear infinite;
+      }
+
+      @keyframes initial-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .loading-bar {
+          animation: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
     <!-- Màn hình chờ -->
-    <div id="loading-screen">
+    <div id="loading-screen" role="status">
       <div class="loading-content">
         <img
-          src="/assets/characters/pochi.png"
-          alt="Linh vật Pochi"
+          id="loading-mascot"
+          style="visibility: hidden"
           class="loading-mascot"
+          src="/assets/characters/pochi.webp"
+          alt="Pochi"
+          width="135"
+          height="145"
+          fetchpriority="high"
         />
 
         <h1 class="loading-title">PochiMap</h1>
@@ -32,7 +175,7 @@
           Tìm đúng đường, tận hưởng ngày vui!
         </p>
 
-        <div class="loading-bar"></div>
+        <div class="loading-bar" aria-hidden="true"></div>
 
         <p
           class="loading-text"
@@ -44,23 +187,144 @@
       </div>
     </div>
 
+    <script>
+      (() => {
+        const language = document.documentElement.lang;
+        const mascotNames = {
+          pochi: "Pochi",
+          zoro: "Zoro",
+          gojo: "Gojo",
+          "sailor-moon": "Sailor Moon",
+        };
+
+        document
+          .querySelectorAll("#loading-screen [data-vi][data-en]")
+          .forEach((element) => {
+            element.textContent = element.dataset[language];
+          });
+
+        const image = document.getElementById("loading-mascot");
+
+        if (!image) return;
+
+        const characters = {
+          pink: {
+            file: "pochi.webp",
+            name: "Pochi",
+          },
+          green: {
+            file: "zoro.webp",
+            name: "Zoro",
+          },
+          blue: {
+            file: "gojo.webp",
+            name: "Gojo",
+          },
+          yellow: {
+            file: "sailor-moon.webp",
+            name: "Sailor Moon",
+          },
+        };
+
+        let theme = "pink";
+
+        try {
+          const savedTheme = localStorage.getItem("pochiTheme");
+
+          if (Object.hasOwn(characters, savedTheme)) {
+            theme = savedTheme;
+          }
+        } catch {
+          // Sử dụng chủ đề mặc định.
+        }
+
+        document.documentElement.dataset.theme = theme;
+
+        const character = characters[theme];
+        const defaultSrc = image.src;
+
+        image.onload = () => {
+          image.style.visibility = "visible";
+        };
+
+        image.onerror = () => {
+          image.onerror = null;
+          image.src = defaultSrc;
+          image.alt = "Pochi";
+        };
+
+        image.src = defaultSrc.replace(/pochi\.webp$/, character.file);
+
+        image.alt = character.name;
+
+        if (image.complete && image.naturalWidth > 0) {
+          image.style.visibility = "visible";
+        }
+      })();
+    </script>
+
+    <noscript>
+      <style>
+        #loading-screen {
+          display: none !important;
+        }
+      </style>
+      <p>PochiMap cần JavaScript để hoạt động.</p>
+    </noscript>
+
     <div class="app-container" id="home">
-      <!-- Thanh đầu trang -->
+      <!-- Header -->
       <header class="header">
         <div class="logo-area">
-          <div class="logo-box">HCMUE</div>
-          <div class="logo-box">CNTT</div>
+          <div class="logo-box">
+            <img
+              class="school-logo"
+              src="/assets/logos/hcmue.png"
+              alt="HCMUE"
+              width="44"
+              height="44"
+            />
+          </div>
+
+          <div class="logo-box">
+            <img
+              class="faculty-logo"
+              src="/assets/logos/cntt.png"
+              alt="CNTT"
+              width="44"
+              height="44"
+            />
+          </div>
 
           <div class="website-name">
-            <h1 data-vi="PochiMap" data-en="PochiMap">PochiMap</h1>
-
+            <h1>PochiMap</h1>
             <p
               data-vi="Tìm đúng đường, tận hưởng ngày vui!"
               data-en="Find your way, enjoy your day!"
             >
-              Find your way, enjoy your day!
+              Tìm đúng đường, tận hưởng ngày vui!
             </p>
           </div>
+        </div>
+
+        <div class="header-mascot-area">
+          <button
+            id="header-mascot-button"
+            class="header-mascot-button"
+            type="button"
+            aria-label="Pochi"
+            disabled
+          >
+            <img
+              id="header-mascot"
+              class="header-mascot"
+              src="/assets/characters/pochi.webp"
+              alt="Pochi"
+              width="54"
+              height="54"
+              draggable="false"
+            />
+          </button>
         </div>
 
         <nav class="header-menu">
@@ -73,195 +337,1087 @@
             VI | EN
           </button>
 
-          <a
-            href="#home"
-            class="home-button"
-            data-vi="Trang chủ"
-            data-en="Home"
+          <button id="home-button" class="home-button" type="button">
+            <svg
+              class="ui-icon home-icon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
+              <path d="M9 21v-7h6v7" />
+            </svg>
+
+            <span data-vi="Trang chủ" data-en="Home"> Trang chủ </span>
+          </button>
+
+          <button
+            id="account-button"
+            class="account-button"
+            type="button"
+            aria-label="Tài khoản"
+            aria-controls="account-panel"
+            aria-expanded="false"
+            hidden
           >
-            Trang chủ
-          </a>
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                fill="currentColor"
+                opacity="0.12"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <circle cx="12" cy="9" r="3.2" fill="currentColor" />
+              <path
+                d="M5.5 17.5C5.5 11.5 18.5 11.5 18.5 17.5Q12 25 5.5 17.5Z"
+                fill="currentColor"
+              />
+            </svg>
+
+            <img
+              id="account-avatar"
+              class="account-avatar"
+              alt=""
+              width="28"
+              height="28"
+              hidden
+            />
+          </button>
         </nav>
       </header>
 
-      <!-- Nội dung chính -->
-      <main class="main-content">
-        <!-- Bảng tìm đường -->
-        <section class="search-panel">
+      <!-- Trang chủ và thiết lập cá nhân -->
+      <section id="home-page" class="home-page" hidden>
+        <div class="home-content">
+          <div class="home-welcome">
+            <img
+              id="home-mascot"
+              class="home-mascot"
+              src="/assets/characters/pochi.webp"
+              alt="Pochi"
+              width="150"
+              height="160"
+              loading="lazy"
+            />
+
+            <h2
+              data-vi="Chào mừng đến với PochiMap!"
+              data-en="Welcome to PochiMap!"
+            >
+              Chào mừng đến với PochiMap!
+            </h2>
+
+            <p
+              data-vi="Cá nhân hóa hành trình của bạn."
+              data-en="Personalize your journey."
+            >
+              Cá nhân hóa hành trình của bạn.
+            </p>
+          </div>
+
+          <form id="home-settings-form" class="home-settings-form">
+            <!-- Lựa chọn linh vật -->
+            <fieldset class="mascot-section">
+              <legend data-vi="Người bạn đồng hành" data-en="Your companion">
+                Người bạn đồng hành
+              </legend>
+
+              <div id="mascot-selector" class="mascot-selector">
+                <label class="mascot-option">
+                  <input type="radio" name="mascot" value="pochi" checked />
+
+                  <img
+                    src="/assets/characters/pochi.webp"
+                    alt="Pochi"
+                    width="90"
+                    height="100"
+                    loading="lazy"
+                  />
+
+                  <span>Pochi</span>
+                </label>
+
+                <label class="mascot-option">
+                  <input type="radio" name="mascot" value="zoro" />
+
+                  <img
+                    src="/assets/characters/zoro.webp"
+                    alt="Zoro"
+                    width="90"
+                    height="100"
+                    loading="lazy"
+                  />
+
+                  <span>Zoro</span>
+                </label>
+
+                <label class="mascot-option">
+                  <input type="radio" name="mascot" value="gojo" />
+
+                  <img
+                    src="/assets/characters/gojo.webp"
+                    alt="Gojo"
+                    width="90"
+                    height="100"
+                    loading="lazy"
+                  />
+
+                  <span>Gojo</span>
+                </label>
+
+                <label class="mascot-option">
+                  <input type="radio" name="mascot" value="sailor-moon" />
+
+                  <img
+                    src="/assets/characters/sailor-moon.webp"
+                    alt="Sailor Moon"
+                    width="90"
+                    height="100"
+                    loading="lazy"
+                  />
+
+                  <span>Sailor Moon</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Địa chỉ cá nhân -->
+            <fieldset class="saved-address-section">
+              <legend data-vi="Địa điểm của bạn" data-en="Your places">
+                Địa điểm của bạn
+              </legend>
+
+              <!-- Địa chỉ trường -->
+              <div class="input-group">
+                <label
+                  for="school-address"
+                  data-vi="Địa chỉ trường"
+                  data-en="School address"
+                >
+                  Địa chỉ trường
+                </label>
+
+                <input
+                  id="school-address"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Tên trường hoặc địa chỉ..."
+                  data-placeholder-vi="Tên trường hoặc địa chỉ..."
+                  data-placeholder-en="School name or address..."
+                  aria-controls="school-address-suggestions"
+                />
+
+                <div
+                  id="school-address-suggestions"
+                  class="address-suggestions"
+                  hidden
+                ></div>
+              </div>
+
+              <!-- Địa chỉ nhà -->
+              <div class="input-group">
+                <div class="home-address-label-row">
+                  <label
+                    for="home-address"
+                    data-vi="Địa chỉ nhà (không bắt buộc)"
+                    data-en="Home address (optional)"
+                  >
+                    Địa chỉ nhà (không bắt buộc)
+                  </label>
+
+                  <button
+                    id="pick-home-location"
+                    type="button"
+                    data-vi="Chọn trên bản đồ"
+                    data-en="Choose on map"
+                  >
+                    Chọn trên bản đồ
+                  </button>
+                </div>
+
+                <input
+                  id="home-address"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Nhập địa chỉ nhà..."
+                  data-placeholder-vi="Nhập địa chỉ nhà..."
+                  data-placeholder-en="Enter your home address..."
+                  aria-controls="home-address-suggestions"
+                />
+
+                <div
+                  id="home-address-suggestions"
+                  class="address-suggestions"
+                  hidden
+                ></div>
+              </div>
+            </fieldset>
+
+            <!-- Thông báo thiết lập -->
+            <p id="home-status" class="home-status" role="status"></p>
+
+            <!-- Các nút chức năng -->
+            <div class="home-actions">
+              <button
+                id="skip-home-settings"
+                class="secondary-button"
+                type="button"
+                data-vi="Đến bản đồ"
+                data-en="Go to map"
+              >
+                Đến bản đồ
+              </button>
+
+              <button
+                id="save-home-settings"
+                class="primary-button"
+                type="submit"
+                data-vi="Lưu và bắt đầu"
+                data-en="Save and start"
+              >
+                Lưu và bắt đầu
+              </button>
+            </div>
+          </form>
+
+          <!-- Hộp thoại chọn vị trí nhà -->
+          <dialog
+            id="home-location-dialog"
+            aria-labelledby="home-location-title"
+          >
+            <h2
+              id="home-location-title"
+              data-vi="Chọn vị trí nhà"
+              data-en="Choose home location"
+            >
+              Chọn vị trí nhà
+            </h2>
+
+            <!-- Tìm kiếm khu vực nhà -->
+            <div class="home-location-search">
+              <input
+                id="home-location-search-input"
+                type="text"
+                autocomplete="off"
+                aria-label="Tìm kiếm khu vực / Search area"
+                placeholder="Nhập tên đường, phường..."
+                data-placeholder-vi="Nhập tên đường, phường..."
+                data-placeholder-en="Enter street, ward..."
+              />
+
+              <button
+                id="home-location-search-button"
+                class="primary-button"
+                type="button"
+              >
+                <svg
+                  class="ui-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m16 16 5 5" />
+                </svg>
+
+                <span data-vi="Tìm" data-en="Search"> Tìm </span>
+              </button>
+            </div>
+
+            <!-- Hướng dẫn chọn vị trí -->
+            <p
+              data-vi="Nhấn vào vị trí nhà của bạn trên bản đồ."
+              data-en="Tap your home location on the map."
+            >
+              Nhấn vào vị trí nhà của bạn trên bản đồ.
+            </p>
+
+            <!-- Thông báo tìm kiếm -->
+            <p
+              id="home-location-status"
+              class="home-location-status"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></p>
+
+            <!-- Bản đồ chọn nhà -->
+            <div class="home-location-map-wrapper">
+              <div id="home-location-map"></div>
+
+              <!-- Nút sử dụng vị trí hiện tại -->
+              <button
+                id="locate-home-button"
+                class="input-action-button location-action"
+                type="button"
+                title="Sử dụng vị trí hiện tại"
+                aria-label="Sử dụng vị trí hiện tại"
+              >
+                <span class="location-icon" aria-hidden="true">➤</span>
+              </button>
+            </div>
+
+            <!-- Các nút chức năng -->
+            <div class="home-actions">
+              <button
+                id="close-home-location"
+                class="secondary-button"
+                type="button"
+                data-vi="Hủy"
+                data-en="Cancel"
+              >
+                Hủy
+              </button>
+
+              <button
+                id="confirm-home-location"
+                class="primary-button"
+                type="button"
+                data-vi="Xác nhận vị trí"
+                data-en="Confirm location"
+                disabled
+              >
+                Xác nhận vị trí
+              </button>
+            </div>
+          </dialog>
+        </div>
+      </section>
+
+      <!-- Tài khoản -->
+      <section
+        id="account-panel"
+        class="account-panel"
+        role="region"
+        aria-labelledby="account-title"
+        hidden
+      >
+        <div class="account-header">
+          <h2 id="account-title" data-vi="Tài khoản" data-en="Account">
+            Tài khoản
+          </h2>
+
+          <button
+            id="close-account-panel"
+            class="close-dialog-button"
+            type="button"
+            aria-label="Đóng"
+          >
+            ×
+          </button>
+        </div>
+
+        <!-- Chưa đăng nhập -->
+        <div id="guest-account" class="guest-account">
+          <p
+            class="account-description"
+            data-vi="Đăng nhập để đồng bộ thiết lập và lịch sử trên các thiết bị."
+            data-en="Sign in to sync your settings and history across devices."
+          >
+            Đăng nhập để đồng bộ thiết lập và lịch sử trên các thiết bị.
+          </p>
+
+          <button
+            id="google-login-button"
+            class="google-login-button"
+            type="button"
+            disabled
+          >
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"
+              />
+              <path
+                fill="#EA4335"
+                d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8A19.3 19.3 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"
+              />
+            </svg>
+
+            <span data-vi="Đăng nhập bằng Google" data-en="Sign in with Google">
+              Đăng nhập bằng Google
+            </span>
+          </button>
+        </div>
+
+        <!-- Đã đăng nhập -->
+        <div id="signed-in-account" class="signed-in-account" hidden>
+          <div class="account-profile">
+            <div class="account-profile-info">
+              <strong id="account-name" class="account-name"></strong>
+              <p id="account-email" class="account-email"></p>
+            </div>
+          </div>
+
+          <!-- Tùy chọn đồng bộ -->
+          <div id="account-sync-section">
+            <h3 data-vi="Đồng bộ dữ liệu" data-en="Data synchronization">
+              Đồng bộ dữ liệu
+            </h3>
+
+            <label class="sync-option">
+              <input id="sync-appearance" type="checkbox" />
+
+              <span
+                data-vi="Giao diện và ngôn ngữ"
+                data-en="Appearance and language"
+              >
+                Giao diện và ngôn ngữ
+              </span>
+            </label>
+
+            <label class="sync-option">
+              <input id="sync-locations" type="checkbox" />
+
+              <span
+                data-vi="Địa chỉ nhà và trường"
+                data-en="Home and school addresses"
+              >
+                Địa chỉ nhà và trường
+              </span>
+            </label>
+
+            <label class="sync-option">
+              <input id="sync-history" type="checkbox" />
+
+              <span data-vi="Lịch sử tìm kiếm" data-en="Search history">
+                Lịch sử tìm kiếm
+              </span>
+            </label>
+
+            <p id="sync-status" class="account-status" role="status"></p>
+
+            <p id="last-synced" class="account-description"></p>
+
+            <div class="account-actions">
+              <button
+                id="upload-account-data"
+                class="primary-button"
+                type="button"
+                data-vi="Lưu lên tài khoản"
+                data-en="Save to account"
+              >
+                Lưu lên tài khoản
+              </button>
+
+              <button
+                id="download-account-data"
+                class="secondary-button"
+                type="button"
+                data-vi="Khôi phục từ tài khoản"
+                data-en="Restore from account"
+              >
+                Khôi phục từ tài khoản
+              </button>
+
+              <button
+                id="delete-cloud-data"
+                class="secondary-button"
+                type="button"
+                data-vi="Xóa dữ liệu đám mây"
+                data-en="Delete cloud data"
+              >
+                Xóa dữ liệu đám mây
+              </button>
+            </div>
+          </div>
+
+          <!-- Quản lý tài khoản -->
+          <div class="account-actions">
+            <button
+              id="switch-account-button"
+              class="secondary-button"
+              type="button"
+              data-vi="Chuyển tài khoản"
+              data-en="Switch account"
+            >
+              Chuyển tài khoản
+            </button>
+
+            <button
+              id="logout-button"
+              class="logout-button"
+              type="button"
+              data-vi="Đăng xuất"
+              data-en="Sign out"
+            >
+              Đăng xuất
+            </button>
+          </div>
+        </div>
+
+        <p id="account-status" class="account-status" role="status"></p>
+      </section>
+
+      <!-- Giao diện tìm đường -->
+      <main id="main-content" class="main-content">
+        <section id="search-panel" class="search-panel">
+          <button
+            id="toggle-search-panel"
+            class="panel-handle"
+            type="button"
+            aria-expanded="true"
+            aria-controls="search-panel-content"
+            aria-label="Thu gọn bảng tìm đường"
+            hidden
+          >
+            <span class="panel-handle-bar" aria-hidden="true"></span>
+          </button>
+
           <h2
+            class="search-panel-title"
             data-vi="Tìm đường cùng Pochi ♡"
             data-en="Find your way with Pochi ♡"
           >
             Tìm đường cùng Pochi ♡
           </h2>
 
-          <p
-            class="description"
-            data-vi="Tìm đúng đường, tận hưởng ngày vui!"
-            data-en="Find your way, enjoy your day!"
-          >
-            Tìm đúng đường, tận hưởng ngày vui!
-          </p>
-
-          <!-- Điểm xuất phát -->
-          <div class="input-group">
-            <label
-              for="start"
-              data-vi="Điểm xuất phát"
-              data-en="Starting point"
-            >
-              Điểm xuất phát
-            </label>
-
-            <div class="route-input-wrapper">
-              <input
-                type="text"
-                id="start"
-                list="start-suggestions"
-                placeholder="Bạn đang ở đâu?"
-                data-placeholder-vi="Bạn đang ở đâu?"
-                data-placeholder-en="Where are you?"
-              />
-
-              <button
-                type="button"
-                id="current-location-button"
-                class="input-action-button location-action"
-                title="Sử dụng vị trí hiện tại"
-                aria-label="Sử dụng vị trí hiện tại"
-              >
-                <span class="location-icon">➤</span>
-              </button>
-
-              <button
-                type="button"
-                id="clear-start"
-                class="input-action-button clear-action"
-                aria-label="Xóa điểm xuất phát"
-                hidden
-              >
-                ×
-              </button>
-            </div>
-          </div>
-
-          <datalist id="start-suggestions"></datalist>
-
-          <!-- Điểm đến -->
-          <div class="input-group">
-            <label for="end" data-vi="Điểm đến" data-en="Destination">
-              Điểm đến
-            </label>
-
-            <div class="route-input-wrapper">
-              <input
-                type="text"
-                id="end"
-                list="end-suggestions"
-                placeholder="Bạn muốn đi đâu?"
-                data-placeholder-vi="Bạn muốn đi đâu?"
-                data-placeholder-en="Where do you want to go?"
-              />
-
-              <button
-                type="button"
-                id="clear-end"
-                class="input-action-button clear-action"
-                aria-label="Xóa điểm đến"
-                hidden
-              >
-                ×
-              </button>
-            </div>
-          </div>
-
-          <datalist id="end-suggestions"></datalist>
-
-          <!-- Chế độ tìm đường -->
-          <div class="input-group">
-            <label
-              for="route-mode"
-              data-vi="Chế độ tìm đường"
-              data-en="Route mode"
-            >
-              Chế độ tìm đường
-            </label>
-
-            <select id="route-mode">
-              <option
-                value="distance"
-                data-vi="Đường ngắn nhất"
-                data-en="Shortest distance"
-              >
-                Đường ngắn nhất
-              </option>
-
-              <option
-                value="time"
-                data-vi="Đường nhanh nhất"
-                data-en="Fastest route"
-              >
-                Đường nhanh nhất
-              </option>
-            </select>
-          </div>
-
-          <!-- Lời mời khám phá địa điểm -->
-          <div id="explore-prompt" class="explore-prompt" hidden>
-            <div class="explore-prompt-content">
-              <img
-                src="/assets/characters/pochi.png"
-                alt="Pochi"
-                class="explore-mascot"
-              />
-
-              <div class="explore-prompt-text">
-                <h3 data-vi="Khám phá địa điểm ♡" data-en="Explore places ♡">
-                  Khám phá địa điểm ♡
-                </h3>
-
-                <p
-                  data-vi="Bạn có muốn thêm địa điểm ghé thăm trước khi đến trường hoặc về nhà không?"
-                  data-en="Would you like to add a stop before reaching school or home?"
+          <div id="search-panel-content" class="search-panel-content">
+            <!-- Phương tiện -->
+            <div class="vehicle-section">
+              <div id="vehicle-select-wrapper" class="input-group">
+                <label
+                  for="vehicle-mode"
+                  data-vi="Phương tiện di chuyển"
+                  data-en="Transport mode"
                 >
-                  Bạn có muốn thêm địa điểm ghé thăm trước khi đến trường hoặc
-                  về nhà không?
-                </p>
+                  Phương tiện di chuyển
+                </label>
+
+                <select id="vehicle-mode">
+                  <option
+                    value="motorcycle"
+                    data-vi="Xe máy"
+                    data-en="Motorcycle"
+                    selected
+                  >
+                    Xe máy
+                  </option>
+                  <option value="car" data-vi="Ô tô" data-en="Car">Ô tô</option>
+                  <option value="bicycle" data-vi="Xe đạp" data-en="Bicycle">
+                    Xe đạp
+                  </option>
+                  <option value="walking" data-vi="Đi bộ" data-en="Walking">
+                    Đi bộ
+                  </option>
+                  <option value="bus" data-vi="Xe buýt" data-en="Bus">
+                    Xe buýt
+                  </option>
+                </select>
+              </div>
+
+              <div
+                id="vehicle-selector"
+                class="vehicle-selector"
+                role="group"
+                aria-label="Phương tiện di chuyển"
+                hidden
+              >
+                <button
+                  class="vehicle-button active"
+                  type="button"
+                  data-vehicle="motorcycle"
+                  aria-pressed="true"
+                >
+                  <span class="vehicle-icon">
+                    <img
+                      src="/assets/icons/vehicles/motorcycle.webp"
+                      alt=""
+                      width="32"
+                      height="32"
+                    />
+                  </span>
+                  <span
+                    class="vehicle-label"
+                    data-vi="Xe máy"
+                    data-en="Motorcycle"
+                  >
+                    Xe máy
+                  </span>
+                </button>
+
+                <button
+                  class="vehicle-button"
+                  type="button"
+                  data-vehicle="car"
+                  aria-pressed="false"
+                >
+                  <span class="vehicle-icon">
+                    <img
+                      src="/assets/icons/vehicles/car.webp"
+                      alt=""
+                      width="32"
+                      height="32"
+                    />
+                  </span>
+                  <span class="vehicle-label" data-vi="Ô tô" data-en="Car">
+                    Ô tô
+                  </span>
+                </button>
+
+                <button
+                  class="vehicle-button"
+                  type="button"
+                  data-vehicle="bicycle"
+                  aria-pressed="false"
+                >
+                  <span class="vehicle-icon">
+                    <img
+                      src="/assets/icons/vehicles/bicycle.webp"
+                      alt=""
+                      width="32"
+                      height="32"
+                    />
+                  </span>
+                  <span
+                    class="vehicle-label"
+                    data-vi="Xe đạp"
+                    data-en="Bicycle"
+                  >
+                    Xe đạp
+                  </span>
+                </button>
+
+                <button
+                  class="vehicle-button"
+                  type="button"
+                  data-vehicle="walking"
+                  aria-pressed="false"
+                >
+                  <span class="vehicle-icon">
+                    <img
+                      src="/assets/icons/vehicles/walking.webp"
+                      alt=""
+                      width="32"
+                      height="32"
+                    />
+                  </span>
+                  <span class="vehicle-label" data-vi="Đi bộ" data-en="Walking">
+                    Đi bộ
+                  </span>
+                </button>
+
+                <button
+                  class="vehicle-button"
+                  type="button"
+                  data-vehicle="bus"
+                  aria-pressed="false"
+                >
+                  <span class="vehicle-icon">
+                    <img
+                      src="/assets/icons/vehicles/bus.webp"
+                      alt=""
+                      width="32"
+                      height="32"
+                    />
+                  </span>
+                  <span class="vehicle-label" data-vi="Xe buýt" data-en="Bus">
+                    Xe buýt
+                  </span>
+                </button>
               </div>
             </div>
 
-            <button
-              type="button"
-              id="explore-places-button"
-              data-vi="＋ Khám phá địa điểm"
-              data-en="＋ Explore places"
+            <!-- Hành trình thường dùng -->
+            <div
+              id="journey-presets"
+              class="journey-presets"
+              role="group"
+              aria-label="Loại hành trình"
+              hidden
             >
-              ＋ Khám phá địa điểm
-            </button>
-          </div>
+              <button
+                class="journey-preset-button"
+                type="button"
+                data-preset="to-school"
+                aria-pressed="false"
+                data-vi="Đến trường"
+                data-en="To school"
+              >
+                Đến trường
+              </button>
 
-          <!-- Nút tìm đường -->
-          <button
-            id="find-route"
-            type="button"
-            data-vi="Tìm đường ngay ♡"
-            data-en="Find a route ♡"
-          >
-            Tìm đường ngay ♡
-          </button>
+              <button
+                class="journey-preset-button"
+                type="button"
+                data-preset="to-home"
+                aria-pressed="false"
+                data-vi="Về nhà"
+                data-en="To home"
+              >
+                Về nhà
+              </button>
 
-          <!-- Kết quả hành trình -->
-          <div id="route-result" class="route-result">
-            <p
-              data-vi="Kết quả hành trình sẽ xuất hiện tại đây."
-              data-en="Your route results will appear here."
-            >
-              Kết quả hành trình sẽ xuất hiện tại đây.
-            </p>
+              <button
+                class="journey-preset-button active"
+                type="button"
+                data-preset="custom"
+                aria-pressed="true"
+                data-vi="Tùy chọn"
+                data-en="Custom"
+              >
+                Tùy chọn
+              </button>
+            </div>
+
+            <!-- Địa chỉ -->
+            <div class="route-address-group">
+              <div class="input-group route-address-row start-address-row">
+                <div class="address-label-row">
+                  <label
+                    for="start"
+                    data-vi="Điểm xuất phát"
+                    data-en="Starting point"
+                  >
+                    Điểm xuất phát
+                  </label>
+
+                  <div class="address-label-actions">
+                    <button
+                      id="start-school-button"
+                      class="saved-school-button"
+                      type="button"
+                      title="Sử dụng địa chỉ trường"
+                      aria-label="Sử dụng địa chỉ trường"
+                      hidden
+                    >
+                      <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m3 10 9-7 9 7v11H3z" />
+                        <path d="M9 21v-7h6v7" />
+                        <path d="M12 3V1h5" />
+                        <path d="M12 8v2" />
+                      </svg>
+                    </button>
+
+                    <button
+                      id="current-location-button"
+                      class="input-action-button location-action"
+                      type="button"
+                      title="Sử dụng vị trí hiện tại"
+                      aria-label="Sử dụng vị trí hiện tại"
+                    >
+                      <span class="location-icon" aria-hidden="true">➤</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="route-input-wrapper">
+                  <input
+                    id="start"
+                    type="text"
+                    list="start-suggestions"
+                    autocomplete="off"
+                    placeholder="Bạn đang ở đâu?"
+                    data-placeholder-vi="Bạn đang ở đâu?"
+                    data-placeholder-en="Where are you?"
+                    aria-controls="start-address-suggestions search-history-panel"
+                  />
+
+                  <button
+                    id="clear-start"
+                    class="input-action-button clear-action"
+                    type="button"
+                    aria-label="Xóa điểm xuất phát"
+                    hidden
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <datalist id="start-suggestions"></datalist>
+
+                <div
+                  id="start-address-suggestions"
+                  class="address-suggestions"
+                  hidden
+                ></div>
+              </div>
+
+              <div class="route-address-divider" aria-hidden="true"></div>
+
+              <div class="input-group route-address-row end-address-row">
+                <div class="address-label-row">
+                  <label for="end" data-vi="Điểm đến" data-en="Destination">
+                    Điểm đến
+                  </label>
+
+                  <div class="address-label-actions">
+                    <button
+                      id="end-school-button"
+                      class="saved-school-button"
+                      type="button"
+                      title="Sử dụng địa chỉ trường"
+                      aria-label="Sử dụng địa chỉ trường"
+                      hidden
+                    >
+                      <svg
+                        class="ui-icon"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m3 10 9-7 9 7v11H3z" />
+                        <path d="M9 21v-7h6v7" />
+                        <path d="M12 3V1h5" />
+                        <path d="M12 8v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="route-input-wrapper">
+                  <input
+                    id="end"
+                    type="text"
+                    list="end-suggestions"
+                    autocomplete="off"
+                    placeholder="Bạn muốn đi đâu?"
+                    data-placeholder-vi="Bạn muốn đi đâu?"
+                    data-placeholder-en="Where do you want to go?"
+                    aria-controls="end-address-suggestions search-history-panel"
+                  />
+
+                  <button
+                    id="clear-end"
+                    class="input-action-button clear-action"
+                    type="button"
+                    aria-label="Xóa điểm đến"
+                    hidden
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <datalist id="end-suggestions"></datalist>
+
+                <div
+                  id="end-address-suggestions"
+                  class="address-suggestions"
+                  hidden
+                ></div>
+              </div>
+
+              <!-- Đổi chiều hành trình -->
+              <div class="route-swap-area">
+                <button
+                  id="swap-route-button"
+                  class="swap-route-button"
+                  type="button"
+                  title="Đổi chiều hành trình"
+                  aria-label="Đổi chiều hành trình"
+                >
+                  <svg
+                    class="ui-icon swap-icon"
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 20V4m-4 4 4-4 4 4" />
+                    <path d="M17 4v16m-4-4 4 4 4-4" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Lịch sử tìm kiếm -->
+              <div
+                id="search-history-panel"
+                class="search-history-panel"
+                role="region"
+                aria-labelledby="search-history-title"
+                hidden
+              >
+                <div class="search-history-header">
+                  <h3 id="search-history-title" class="search-history-title">
+                    Lịch sử tìm kiếm
+                  </h3>
+
+                  <button
+                    id="clear-search-history"
+                    class="clear-search-history"
+                    type="button"
+                  >
+                    Xóa tất cả
+                  </button>
+                </div>
+
+                <div
+                  id="search-history-list"
+                  class="search-history-list"
+                  role="list"
+                ></div>
+
+                <div
+                  id="search-history-empty"
+                  class="search-history-empty"
+                  hidden
+                ></div>
+
+                <div
+                  id="search-history-status"
+                  class="search-history-status"
+                  role="status"
+                  hidden
+                ></div>
+              </div>
+            </div>
+
+            <!-- Tìm đường -->
+            <div class="route-actions">
+              <div class="input-group route-mode-group">
+                <label
+                  for="route-mode"
+                  data-vi="Chế độ tìm đường"
+                  data-en="Route mode"
+                >
+                  Chế độ tìm đường
+                </label>
+
+                <select id="route-mode">
+                  <option
+                    value="distance"
+                    data-vi="Ngắn nhất"
+                    data-en="Shortest"
+                  >
+                    Ngắn nhất
+                  </option>
+
+                  <option value="time" data-vi="Nhanh nhất" data-en="Fastest">
+                    Nhanh nhất
+                  </option>
+                </select>
+              </div>
+
+              <button id="find-route" type="button">
+                <svg
+                  class="ui-icon find-route-icon"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m16 16 4 4" />
+                </svg>
+
+                <span data-vi="Tìm đường" data-en="Find route">
+                  Tìm đường
+                </span>
+              </button>
+            </div>
+
+            <!-- Kết quả hành trình -->
+            <div
+              id="route-result"
+              class="route-result"
+              role="status"
+              hidden
+            ></div>
+
+            <div id="explore-prompt" class="explore-prompt" hidden>
+              <button
+                id="explore-places-button"
+                type="button"
+                data-vi="＋ Khám phá dọc đường"
+                data-en="＋ Explore along the route"
+              >
+                ＋ Khám phá dọc đường
+              </button>
+            </div>
+
+            <!-- Bắt đầu dẫn đường -->
+            <div id="navigation-actions" class="navigation-actions" hidden>
+              <button
+                id="start-navigation-button"
+                class="primary-button"
+                type="button"
+              >
+                <svg
+                  class="ui-icon"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 11 18-8-8 18-2-8z" />
+                </svg>
+
+                <span
+                  data-button-label
+                  data-vi="Bắt đầu dẫn đường"
+                  data-en="Start navigation"
+                >
+                  Bắt đầu dẫn đường
+                </span>
+              </button>
+            </div>
           </div>
         </section>
 
-        <!-- Khu vực bản đồ -->
+        <!-- Bản đồ -->
         <section class="map-section">
           <div class="map-heading">
             <h2 data-vi="Bản đồ của bạn" data-en="Your map">Bản đồ của bạn</h2>
@@ -290,6 +1446,90 @@
             >
               ⛶
             </button>
+
+            <!-- Hướng dẫn khi đang di chuyển -->
+            <section
+              id="navigation-panel"
+              class="navigation-panel"
+              aria-labelledby="navigation-title"
+              hidden
+            >
+              <div class="navigation-header">
+                <h3
+                  id="navigation-title"
+                  data-vi="Đang dẫn đường"
+                  data-en="Navigating"
+                >
+                  Đang dẫn đường
+                </h3>
+
+                <span
+                  id="navigation-gps-status"
+                  class="navigation-gps-status"
+                  role="status"
+                ></span>
+              </div>
+
+              <div class="navigation-instruction">
+                <span
+                  id="navigation-direction-icon"
+                  class="navigation-direction-icon"
+                  aria-hidden="true"
+                >
+                  ↑
+                </span>
+
+                <div class="navigation-instruction-content">
+                  <strong id="navigation-next-action">—</strong>
+                  <p id="navigation-next-distance"></p>
+                  <p id="navigation-road-name"></p>
+                </div>
+              </div>
+
+              <div class="navigation-metrics">
+                <div class="navigation-metric">
+                  <span data-vi="Còn lại" data-en="Remaining"> Còn lại </span>
+
+                  <strong id="navigation-remaining-distance">—</strong>
+                </div>
+
+                <div class="navigation-metric">
+                  <span data-vi="Thời gian dự kiến" data-en="Estimated time">
+                    Thời gian dự kiến
+                  </span>
+
+                  <strong id="navigation-remaining-time">—</strong>
+                </div>
+              </div>
+
+              <p
+                id="navigation-status"
+                class="navigation-status"
+                role="status"
+              ></p>
+
+              <div class="navigation-controls">
+                <button
+                  id="navigation-recenter-button"
+                  class="secondary-button"
+                  type="button"
+                  data-vi="Về vị trí của tôi"
+                  data-en="Recenter"
+                >
+                  Về vị trí của tôi
+                </button>
+
+                <button
+                  id="stop-navigation-button"
+                  class="secondary-button"
+                  type="button"
+                  data-vi="Kết thúc"
+                  data-en="End navigation"
+                >
+                  Kết thúc
+                </button>
+              </div>
+            </section>
           </div>
         </section>
       </main>
@@ -316,190 +1556,343 @@
       </footer>
     </div>
 
-    <!-- POPUP CHỌN ĐỊA ĐIỂM -->
+    <!-- Khám phá dọc đường -->
     <div
       id="place-modal"
       class="place-modal"
       role="dialog"
-      aria-modal="true"
       aria-labelledby="place-modal-title"
       hidden
     >
-      <!-- Lớp nền phía sau Popup -->
       <div id="place-modal-overlay" class="place-modal-overlay"></div>
 
-      <!-- Nội dung Popup -->
       <div class="place-modal-content">
-        <!-- Tiêu đề Popup -->
         <div class="place-modal-header">
-          <div>
+          <div class="explore-title-group">
             <h2
               id="place-modal-title"
-              data-vi="Chọn địa điểm ghé thăm ♡"
-              data-en="Choose places to visit ♡"
+              data-vi="Khám phá dọc đường ♡"
+              data-en="Explore along the route ♡"
             >
-              Chọn địa điểm ghé thăm ♡
+              Khám phá dọc đường ♡
             </h2>
-
-            <p
-              data-vi="Chọn những nơi bạn muốn ghé qua trên hành trình."
-              data-en="Choose places you want to visit along your route."
-            >
-              Chọn những nơi bạn muốn ghé qua trên hành trình.
-            </p>
           </div>
 
           <button
-            type="button"
             id="close-place-modal"
             class="close-place-modal"
-            aria-label="Đóng cửa sổ"
+            type="button"
+            aria-label="Đóng bảng khám phá"
           >
             ×
           </button>
         </div>
 
-        <!-- Tìm kiếm địa điểm trực tiếp -->
-        <div class="direct-place-search" id="direct-search-section">
-          <div class="collapsible-heading">
-            <div>
-              <h3
-                data-vi="Tìm địa điểm bạn muốn đến ♡"
-                data-en="Search for a place ♡"
-              >
-                Tìm địa điểm bạn muốn đến ♡
-              </h3>
-            </div>
+        <!-- Chuyển đổi tab -->
+        <div
+          id="explore-tabs"
+          class="explore-tabs"
+          role="group"
+          aria-label="Chế độ khám phá"
+        >
+          <button
+            id="explore-tab-button"
+            class="explore-tab-button active"
+            type="button"
+            aria-pressed="true"
+            aria-controls="explore-tab-panel"
+          >
+            <span data-vi="Khám phá" data-en="Explore"> Khám phá </span>
+          </button>
 
-            <button
-              type="button"
-              class="collapse-section-button"
-              id="toggle-direct-search"
-              aria-expanded="true"
-              aria-controls="direct-search-content"
-              aria-label="Thu gọn tìm kiếm"
-            >
-              −
-            </button>
-          </div>
+          <button
+            id="stops-tab-button"
+            class="explore-tab-button"
+            type="button"
+            aria-pressed="false"
+            aria-controls="stops-tab-panel"
+          >
+            <span data-vi="Điểm dừng" data-en="Stops"> Điểm dừng </span>
 
-          <div id="direct-search-content">
-            <div class="direct-search-box">
-              <span class="direct-search-icon">⌕</span>
-
-              <input
-                type="text"
-                id="direct-place-search"
-                autocomplete="off"
-                placeholder="Nhập tên địa điểm hoặc địa chỉ..."
-                data-placeholder-vi="Nhập tên địa điểm hoặc địa chỉ..."
-                data-placeholder-en="Enter a place name or address..."
-                aria-label="Tìm kiếm địa điểm"
-              />
-
-              <button
-                type="button"
-                id="clear-direct-search"
-                class="input-action-button clear-action"
-                aria-label="Xóa nội dung tìm kiếm"
-                hidden
-              >
-                ×
-              </button>
-            </div>
-
-            <p
-              class="direct-search-hint"
-              data-vi="Ví dụ: Nhà sách, công viên, quán ăn, số nhà và tên đường..."
-              data-en="Example: Bookstore, park, restaurant, house number and street..."
-            >
-              Ví dụ: Nhà sách, công viên, quán ăn, số nhà và tên đường...
-            </p>
-
-            <div
-              id="direct-place-search-results"
-              class="direct-place-search-results"
-              role="listbox"
-              aria-label="Kết quả tìm kiếm địa điểm"
-              hidden
-            ></div>
-          </div>
+            <span id="selected-stops-count" class="selected-stops-count">
+              0
+            </span>
+          </button>
         </div>
 
-        <!-- Khu vực danh mục địa điểm -->
-        <div class="category-section" id="category-section" hidden>
-          <div class="category-heading">
-            <div>
-              <h3 data-vi="Danh mục địa điểm ♡" data-en="Place categories ♡">
-                Danh mục địa điểm ♡
-              </h3>
+        <!-- Tab khám phá -->
+        <div
+          id="explore-tab-panel"
+          class="explore-tab-panel"
+          aria-labelledby="explore-tab-button"
+        >
+          <div id="direct-search-section" class="direct-place-search">
+            <div class="collapsible-heading">
+              <div>
+                <h3 data-vi="Tìm địa điểm" data-en="Search places">
+                  Tìm địa điểm
+                </h3>
+              </div>
 
-              <p
-                data-vi="Bạn có thể chọn một hoặc nhiều danh mục."
-                data-en="You can choose one or more categories."
-              >
-                Bạn có thể chọn một hoặc nhiều danh mục.
-              </p>
-            </div>
-
-            <div class="category-heading-actions">
               <button
-                type="button"
+                id="toggle-direct-search"
                 class="collapse-section-button"
-                id="toggle-category-section"
+                type="button"
                 aria-expanded="true"
-                aria-controls="category-content"
-                aria-label="Thu gọn danh mục"
+                aria-controls="direct-search-content"
+                aria-label="Thu gọn tìm kiếm"
               >
                 −
               </button>
             </div>
-          </div>
 
-          <div id="category-content">
-            <!-- Danh sách danh mục -->
-            <div id="place-categories" class="place-categories"></div>
+            <div id="direct-search-content">
+              <div class="direct-search-box">
+                <span class="direct-search-icon" aria-hidden="true">
+                  <svg
+                    class="ui-icon"
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m16 16 4 4" />
+                  </svg>
+                </span>
 
-            <p
-              id="selected-category-count"
-              class="selected-category-count"
-              data-vi="Đã chọn 0 danh mục"
-              data-en="0 categories selected"
-            >
-              Đã chọn 0 danh mục
-            </p>
+                <input
+                  id="direct-place-search"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Tên địa điểm hoặc địa chỉ..."
+                  data-placeholder-vi="Tên địa điểm hoặc địa chỉ..."
+                  data-placeholder-en="Place name or address..."
+                  aria-label="Tìm kiếm địa điểm"
+                  aria-controls="direct-place-search-results"
+                />
 
-            <!-- Kết quả tìm kiếm theo danh mục -->
-            <div
-              id="place-results-section"
-              class="place-results-section"
-              hidden
-            >
-              <div class="place-results-heading">
-                <h3
-                  data-vi="Địa điểm quanh hành trình ♡"
-                  data-en="Places along your route ♡"
+                <button
+                  id="clear-direct-search"
+                  class="input-action-button clear-action"
+                  type="button"
+                  aria-label="Xóa nội dung tìm kiếm"
+                  hidden
                 >
-                  Địa điểm quanh hành trình ♡
-                </h3>
-
-                <span id="place-results-count">0 địa điểm</span>
+                  ×
+                </button>
               </div>
 
-              <div id="place-results" class="place-results"></div>
+              <div
+                id="direct-place-search-results"
+                class="direct-place-search-results"
+                role="group"
+                aria-label="Kết quả tìm kiếm địa điểm"
+                hidden
+              ></div>
+            </div>
+          </div>
+
+          <!-- Danh mục địa điểm -->
+          <div id="category-section" class="category-section" hidden>
+            <div class="category-heading">
+              <div>
+                <h3 data-vi="Danh mục" data-en="Categories">Danh mục</h3>
+              </div>
+
+              <div class="category-heading-actions">
+                <button
+                  id="reset-category-filters"
+                  class="reset-category-filters"
+                  type="button"
+                  data-vi="Bỏ lọc"
+                  data-en="Clear filters"
+                  hidden
+                >
+                  Bỏ lọc
+                </button>
+
+                <button
+                  id="toggle-category-section"
+                  class="collapse-section-button"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="category-content"
+                  aria-label="Thu gọn danh mục"
+                >
+                  −
+                </button>
+              </div>
+            </div>
+
+            <div id="category-content">
+              <div id="place-categories" class="place-categories"></div>
+
+              <p
+                id="selected-category-count"
+                class="selected-category-count"
+                data-vi="Đã chọn 0 danh mục"
+                data-en="0 categories selected"
+              >
+                Đã chọn 0 danh mục
+              </p>
+
+              <div
+                id="place-results-section"
+                class="place-results-section"
+                hidden
+              >
+                <div class="place-results-heading">
+                  <h3 data-vi="Địa điểm phù hợp" data-en="Matching places">
+                    Địa điểm phù hợp
+                  </h3>
+
+                  <span id="place-results-count">0 địa điểm</span>
+                </div>
+
+                <div id="place-results" class="place-results"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Nút bỏ chọn tất cả -->
+        <!-- Tab điểm dừng -->
+        <div
+          id="stops-tab-panel"
+          class="stops-tab-panel"
+          aria-labelledby="stops-tab-button"
+          hidden
+        >
+          <div class="stop-endpoint stop-endpoint-start">
+            <span class="stop-endpoint-icon" aria-hidden="true">
+              <img
+                src="/assets/icons/markers/start.webp"
+                alt=""
+                width="24"
+                height="28"
+                loading="lazy"
+              />
+            </span>
+
+            <div class="stop-endpoint-content">
+              <span
+                class="stop-endpoint-label"
+                data-vi="Điểm xuất phát"
+                data-en="Starting point"
+              >
+                Điểm xuất phát
+              </span>
+
+              <p id="stops-start-name" class="stop-endpoint-name">—</p>
+            </div>
+          </div>
+
+          <div
+            id="selected-stops-list"
+            class="selected-stops-list"
+            aria-live="polite"
+          ></div>
+
+          <div id="selected-stops-empty" class="selected-stops-empty">
+            <span class="selected-stops-empty-icon" aria-hidden="true">
+              ♡
+            </span>
+
+            <p
+              data-vi="Bạn chưa chọn điểm dừng nào."
+              data-en="You have not selected any stops."
+            >
+              Bạn chưa chọn điểm dừng nào.
+            </p>
+
+            <button
+              id="add-more-stops"
+              class="add-more-stops"
+              type="button"
+              data-vi="＋ Khám phá địa điểm"
+              data-en="＋ Explore places"
+            >
+              ＋ Khám phá địa điểm
+            </button>
+          </div>
+
+          <div class="stop-endpoint stop-endpoint-end">
+            <span class="stop-endpoint-icon" aria-hidden="true">
+              <img
+                src="/assets/icons/markers/destination.webp"
+                alt=""
+                width="24"
+                height="28"
+                loading="lazy"
+              />
+            </span>
+
+            <div class="stop-endpoint-content">
+              <span
+                class="stop-endpoint-label"
+                data-vi="Điểm đến"
+                data-en="Destination"
+              >
+                Điểm đến
+              </span>
+
+              <p id="stops-end-name" class="stop-endpoint-name">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Xác nhận hành trình -->
         <div class="place-modal-footer">
           <button
+            id="selected-stops-summary"
+            class="selected-stops-summary"
             type="button"
+            aria-controls="stops-tab-panel"
+            hidden
+          >
+            <span
+              id="selected-stops-summary-count"
+              class="selected-stops-summary-count"
+            >
+              0
+            </span>
+
+            <span data-vi="Điểm dừng đã chọn" data-en="Selected stops">
+              Điểm dừng đã chọn
+            </span>
+          </button>
+
+          <button
             id="clear-categories"
+            type="button"
             data-vi="Bỏ chọn tất cả"
             data-en="Clear all"
           >
             Bỏ chọn tất cả
+          </button>
+
+          <button id="confirm-place-selection" type="button" hidden>
+            <svg
+              class="ui-icon confirm-route-icon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+
+            <span data-vi="Xem hành trình" data-en="View route">
+              Xem hành trình
+            </span>
           </button>
         </div>
       </div>

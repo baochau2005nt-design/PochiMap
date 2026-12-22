@@ -1,0 +1,2113 @@
+/* POCHIMAP - CHI TIẾT HÀNH TRÌNH
+   Hỗ trợ 5 phương tiện và 4 chủ đề*/
+/* 1. BIẾN GIAO DIỆN*/
+#journey-details-container {
+  /* Màu sắc theo chủ đề hiện tại */
+  --journey-primary: var(--primary, #d77fa5);
+  --journey-primary-dark: var(--primary-dark, #ad4e79);
+  --journey-primary-hover: var(--primary-hover, #c96b95);
+
+  --journey-background: var(--surface-soft, #fff8fb);
+  --journey-surface: var(--surface, #ffffff);
+  --journey-selected: var(--surface-selected, #fce7f0);
+
+  --journey-border: var(--border, #f0d2df);
+  --journey-border-light: var(--border-light, #ffe1eb);
+
+  --journey-text: var(--text, #59434d);
+  --journey-muted: var(--text-secondary, #806271);
+  --journey-text-light: var(--text-muted, #947987);
+
+  /* Màu trạng thái */
+  --journey-success: var(--success, #39845a);
+  --journey-success-background: #edf8f1;
+  --journey-success-border: #c8e5d2;
+
+  --journey-warning: #805a24;
+  --journey-warning-background: #fff7e8;
+  --journey-warning-border: #f0dfbc;
+
+  /* Màu xe buýt và ô tô */
+  --journey-bus: #426b9f;
+  --journey-bus-background: #eaf2ff;
+  --journey-bus-surface: #f5f8ff;
+  --journey-bus-border: #c9daf1;
+
+  /* Màu đi bộ */
+  --journey-walking: #62616d;
+  --journey-walking-background: #f0eff3;
+  --journey-walking-border: #dcd9e3;
+
+  /* Màu xe đạp */
+  --journey-bicycle: #42785d;
+  --journey-bicycle-background: #e8f5ed;
+  --journey-bicycle-border: #c7e3d1;
+
+  /* Màu chuyển tuyến */
+  --journey-transfer: #7653a1;
+  --journey-transfer-background: #f1eaff;
+  --journey-transfer-surface: #f7f2ff;
+  --journey-transfer-border: #ddd0ef;
+
+  /* Kích thước dùng chung */
+  --journey-radius-small: 8px;
+  --journey-radius-medium: 12px;
+  --journey-radius-large: 16px;
+
+  --journey-gap: 12px;
+
+  --journey-font-main: var(--font-main, "Nunito", sans-serif);
+
+  --journey-font-heading: var(--font-heading, "Baloo 2", sans-serif);
+
+  width: 100%;
+  min-width: 0;
+
+  order: 2;
+
+  margin: 0;
+  padding: 0;
+
+  font-family: var(--journey-font-main);
+  font-size: 14px;
+  line-height: 1.5;
+
+  color: var(--journey-text);
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 2. THIẾT LẬP CHUNG*/
+#journey-details-container,
+#journey-details-container *,
+#journey-details-container *::before,
+#journey-details-container *::after {
+  box-sizing: border-box;
+}
+
+/* Bảo đảm thuộc tính hidden hoạt động ngay cả khi phần tử sử dụng flex hoặc grid. */
+#journey-details-container[hidden],
+#journey-details-container [hidden] {
+  display: none !important;
+}
+
+#journey-details-container:empty {
+  display: none;
+}
+
+/* 3. KHUNG TỔNG QUAN*/
+.journey-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--journey-gap);
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 14px;
+
+  background: var(--journey-background);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-large);
+
+  color: var(--journey-text);
+}
+
+/* 4. TIÊU ĐỀ HÀNH TRÌNH*/
+.journey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.journey-title {
+  flex: 1;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  font-family: var(--journey-font-heading);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+
+  color: var(--journey-text);
+
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* 5. ICON PHƯƠNG TIỆN*/
+.journey-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 44px;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 5px;
+
+  background: var(--journey-selected);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-medium);
+
+  color: var(--journey-primary-dark);
+
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* 6. ẢNH WEBP*/
+.journey-icon-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+
+  pointer-events: none;
+  user-select: none;
+
+  -webkit-user-drag: none;
+}
+
+/* 7. THÔNG TIN PHƯƠNG TIỆN VÀ CHẾ ĐỘ TÌM ĐƯỜNG*/
+.journey-metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.journey-metadata:empty {
+  display: none;
+}
+
+.journey-metadata-item {
+  display: inline-flex;
+  align-items: center;
+
+  max-width: 100%;
+
+  padding: 4px 9px;
+
+  background: var(--journey-selected);
+
+  border: 1px solid var(--journey-border);
+  border-radius: 999px;
+
+  color: var(--journey-primary-dark);
+
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* Phương tiện */
+.journey-metadata-vehicle {
+  flex-shrink: 0;
+}
+
+/* Chế độ tìm đường */
+.journey-metadata-mode {
+  background: var(--journey-surface);
+
+  color: var(--journey-muted);
+}
+
+/* 8. MÀU THEO PHƯƠNG TIỆN*/
+/* Ô tô và xe buýt */
+.journey-overview[data-vehicle="car"] .journey-metadata-vehicle,
+.journey-overview[data-vehicle="bus"] .journey-metadata-vehicle,
+.journey-overview[data-vehicle="car"] .journey-header-icon,
+.journey-overview[data-vehicle="bus"] .journey-header-icon {
+  background: var(--journey-bus-background);
+  border-color: var(--journey-bus-border);
+  color: var(--journey-bus);
+}
+
+/* Xe đạp */
+.journey-overview[data-vehicle="bicycle"] .journey-metadata-vehicle,
+.journey-overview[data-vehicle="bicycle"] .journey-header-icon {
+  background: var(--journey-bicycle-background);
+  border-color: var(--journey-bicycle-border);
+  color: var(--journey-bicycle);
+}
+
+/* Đi bộ */
+.journey-overview[data-vehicle="walking"] .journey-metadata-vehicle,
+.journey-overview[data-vehicle="walking"] .journey-header-icon {
+  background: var(--journey-walking-background);
+  border-color: var(--journey-walking-border);
+  color: var(--journey-walking);
+}
+
+/* Xe máy sử dụng màu chủ đề mặc định. */
+/* 9. KHUNG THỐNG KÊ*/
+.journey-summary {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* 10. Ô THỐNG KÊ*/
+.journey-summary-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 10px;
+}
+
+.journey-summary-label {
+  display: block;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--journey-muted);
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+
+  overflow-wrap: anywhere;
+}
+
+.journey-summary-value {
+  display: block;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--journey-primary-dark);
+
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+/* 11. THỐNG KÊ CHÍNH*/
+.journey-summary-primary {
+  gap: 8px;
+}
+
+.journey-summary-primary .journey-summary-item {
+  justify-content: space-between;
+
+  min-height: 82px;
+
+  padding: 11px 12px;
+
+  background: var(--journey-surface);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-medium);
+}
+
+.journey-summary-primary .journey-summary-label {
+  font-size: 13px;
+}
+
+.journey-summary-primary .journey-summary-value {
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 900;
+  letter-spacing: -0.4px;
+}
+
+/* 12. NÚT MỞ CHI TIẾT*/
+.journey-details-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  margin: 0;
+  padding: 10px 12px;
+
+  appearance: none;
+
+  background: var(--journey-selected);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-medium);
+
+  color: var(--journey-primary-dark);
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+
+  text-align: left;
+
+  cursor: pointer;
+  user-select: none;
+
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.journey-toggle-label {
+  flex: 1;
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* 13. MŨI TÊN ĐÓNG MỞ*/
+.journey-toggle-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 20px;
+
+  width: 20px;
+  height: 20px;
+
+  /* Ẩn ký tự mũi tên gốc, sử dụng mũi tên CSS. */
+  font-size: 0;
+  line-height: 1;
+
+  transition: transform 0.18s ease;
+}
+
+.journey-toggle-arrow::before {
+  content: "";
+
+  display: block;
+
+  width: 8px;
+  height: 8px;
+
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* 14. TRẠNG THÁI MỞ CHI TIẾT*/
+.journey-overview.is-expanded .journey-details-toggle {
+  background: var(--journey-surface);
+  border-color: var(--journey-primary);
+}
+
+.journey-details-toggle[aria-expanded="true"] .journey-toggle-arrow {
+  transform: rotate(180deg);
+}
+
+/* 15. ĐIỀU KHIỂN BẰNG BÀN PHÍM*/
+.journey-details-toggle:focus-visible {
+  outline: 2px solid var(--journey-primary-dark);
+  outline-offset: 3px;
+}
+
+.journey-details-toggle:active {
+  background: var(--journey-selected);
+  border-color: var(--journey-primary-dark);
+}
+
+/* Chỉ sử dụng hover trên thiết bị có chuột hoặc con trỏ chính xác. */
+@media (hover: hover) and (pointer: fine) {
+  .journey-details-toggle:hover {
+    background: var(--journey-background);
+    border-color: var(--journey-primary);
+  }
+}
+
+/* 16. KHUNG NỘI DUNG CHI TIẾT*/
+.journey-details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 2px 0 0;
+}
+
+/* 17. THỐNG KÊ BỔ SUNG*/
+.journey-summary-secondary {
+  gap: 0 12px;
+
+  padding: 3px 12px;
+
+  background: var(--journey-surface);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-medium);
+}
+
+.journey-summary-secondary .journey-summary-item {
+  justify-content: flex-start;
+  gap: 4px;
+
+  min-height: 0;
+
+  padding: 10px 0;
+
+  background: transparent;
+
+  border: none;
+  border-bottom: 1px solid var(--journey-border-light);
+}
+
+.journey-summary-secondary .journey-summary-label {
+  font-size: 12px;
+}
+
+.journey-summary-secondary .journey-summary-value {
+  color: var(--journey-text);
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* 18. XỬ LÝ HÀNG CUỐI*/
+.journey-summary-secondary .journey-summary-item:last-child,
+.journey-summary-secondary
+  .journey-summary-item:nth-last-child(2):nth-child(odd) {
+  border-bottom: none;
+}
+
+/* Nếu số ô thống kê là số lẻ,nô cuối chiếm toàn bộ chiều ngang. */
+.journey-summary-secondary .journey-summary-item:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* 19. MÀU THỐNG KÊ XE BUÝT*/
+.journey-summary-secondary [data-metric="bus-distance"] .journey-summary-value,
+.journey-summary-secondary [data-metric="bus-time"] .journey-summary-value,
+.journey-summary-secondary
+  [data-metric="boarding-count"]
+  .journey-summary-value {
+  color: var(--journey-bus);
+}
+
+/* Thống kê đi bộ */
+.journey-summary-secondary
+  [data-metric="walking-distance"]
+  .journey-summary-value,
+.journey-summary-secondary [data-metric="walking-time"] .journey-summary-value {
+  color: var(--journey-walking);
+}
+
+/* Thống kê thời gian chờ */
+.journey-summary-secondary [data-metric="waiting-time"] .journey-summary-value {
+  color: var(--journey-warning);
+}
+
+/* Thống kê chuyển tuyến */
+.journey-summary-secondary
+  [data-metric="transfer-count"]
+  .journey-summary-value {
+  color: var(--journey-transfer);
+}
+
+/* 20. ĐỘ PHỦ HÌNH HỌC OSM*/
+.journey-geometry-information {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+  gap: 8px 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 11px 12px;
+
+  background: var(--journey-bus-surface);
+
+  border: 1px solid var(--journey-bus-border);
+  border-radius: var(--journey-radius-medium);
+}
+
+.journey-geometry-label {
+  min-width: 0;
+
+  color: var(--journey-bus);
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.journey-geometry-value {
+  color: var(--journey-bus);
+
+  font-size: 16px;
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* 21. THANH TIẾN ĐỘ HÌNH HỌC*/
+.journey-geometry-progress {
+  display: block;
+
+  grid-column: 1 / -1;
+
+  width: 100%;
+  height: 7px;
+
+  margin: 0;
+
+  appearance: none;
+
+  overflow: hidden;
+
+  background: var(--journey-bus-border);
+
+  border: none;
+  border-radius: 999px;
+
+  accent-color: var(--journey-bus);
+}
+
+/* Chrome, Edge, Safari */
+.journey-geometry-progress::-webkit-progress-bar {
+  background: var(--journey-bus-border);
+  border-radius: 999px;
+}
+
+.journey-geometry-progress::-webkit-progress-value {
+  background: var(--journey-bus);
+  border-radius: 999px;
+}
+
+/* Firefox */
+.journey-geometry-progress::-moz-progress-bar {
+  background: var(--journey-bus);
+  border-radius: 999px;
+}
+
+/* 22. DÒNG THỜI GIAN HÀNH TRÌNH*/
+.journey-timeline {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+/* 23. TỪNG BƯỚC HÀNH TRÌNH*/
+.journey-step {
+  --step-color: var(--journey-primary-dark);
+  --step-background: var(--journey-selected);
+  --step-border: var(--journey-border);
+  --step-surface: var(--journey-background);
+
+  --step-icon-size: 38px;
+
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    var(--step-icon-size)
+    minmax(0, 1fr);
+
+  align-items: start;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0 0 16px;
+
+  list-style: none;
+}
+
+.journey-step:last-child {
+  padding-bottom: 0;
+}
+
+/* 24. ĐƯỜNG NỐI TIMELINE*/
+.journey-step:not(:last-child)::before {
+  content: "";
+
+  position: absolute;
+
+  top: var(--step-icon-size);
+  bottom: 0;
+
+  left: calc(var(--step-icon-size) / 2 - 1px);
+
+  width: 2px;
+
+  background: var(--journey-border);
+
+  pointer-events: none;
+}
+
+/* 25. ICON HƯỚNG DẪN*/
+.journey-step-icon {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: var(--step-icon-size);
+  height: var(--step-icon-size);
+
+  padding: 5px;
+
+  background: var(--step-background);
+
+  border: 1px solid var(--step-border);
+  border-radius: 50%;
+
+  color: var(--step-color);
+
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+
+  user-select: none;
+}
+
+/* Hỗ trợ ảnh WebP bên trong icon. */
+.journey-step-icon img,
+.journey-header-icon img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+
+  pointer-events: none;
+  user-select: none;
+
+  -webkit-user-drag: none;
+}
+
+/* Hỗ trợ icon SVG nếu có. */
+.journey-step-icon svg,
+.journey-header-icon svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  flex-shrink: 0;
+
+  pointer-events: none;
+}
+
+/* Icon dự phòng khi không có ảnh. */
+.journey-icon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: inherit;
+  line-height: 1;
+}
+
+/* 26. NỘI DUNG TỪNG BƯỚC*/
+.journey-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 7px 0;
+
+  color: var(--journey-text);
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: var(--journey-radius-medium);
+
+  overflow-wrap: anywhere;
+}
+
+/* 27. TIÊU ĐỀ TỪNG BƯỚC*/
+.journey-step-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.journey-step-title {
+  display: block;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--step-color);
+
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* 28. NHÃN SỐ CHẶN */
+.journey-leg-label {
+  display: inline-flex;
+  align-items: center;
+
+  flex: 0 0 auto;
+
+  max-width: 100%;
+
+  padding: 3px 7px;
+
+  background: var(--journey-selected);
+
+  border: 1px solid var(--journey-border);
+  border-radius: 6px;
+
+  color: var(--journey-primary-dark);
+
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* 29. THÔNG TIN ĐỊA ĐIỂM*/
+.journey-place-information {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.journey-place-name {
+  display: block;
+
+  min-width: 0;
+
+  color: var(--journey-text);
+
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.journey-place-address {
+  display: block;
+
+  min-width: 0;
+
+  color: var(--journey-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* 30. ĐIỂM XUẤT PHÁT VÀ ĐIỂM ĐẾN*/
+.journey-step[data-type="start"],
+.journey-step[data-type="end"] {
+  --step-color: var(--journey-primary-dark);
+  --step-background: var(--journey-selected);
+  --step-border: var(--journey-border);
+  --step-surface: var(--journey-selected);
+}
+
+.journey-step[data-type="start"] .journey-step-content,
+.journey-step[data-type="end"] .journey-step-content {
+  padding: 9px 10px;
+
+  background: var(--step-surface);
+
+  border-color: var(--step-border);
+}
+
+.journey-step[data-type="start"] .journey-step-title,
+.journey-step[data-type="end"] .journey-step-title {
+  font-weight: 900;
+}
+
+/* 31. ĐIỂM DỪNG TRUNG GIAN*/
+.journey-step[data-type="intermediate"] {
+  --step-color: var(--journey-primary-dark);
+  --step-background: var(--journey-selected);
+  --step-border: var(--journey-border);
+  --step-surface: var(--journey-surface);
+}
+
+.journey-step[data-type="intermediate"] .journey-step-content {
+  padding: 9px 10px;
+
+  background: var(--step-surface);
+
+  border-color: var(--step-border);
+}
+
+.journey-step[data-type="intermediate"] .journey-step-title {
+  font-weight: 900;
+}
+
+/* 32. SỐ THỨ TỰ ĐIỂM DỪNG*/
+.journey-stop-number {
+  position: absolute;
+
+  top: -5px;
+  right: -5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 19px;
+  height: 19px;
+
+  padding: 0 4px;
+
+  background: var(--journey-primary-dark);
+
+  border: 2px solid var(--journey-surface);
+  border-radius: 999px;
+
+  color: #ffffff;
+
+  font-family: var(--journey-font-main);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+
+  font-variant-numeric: tabular-nums;
+
+  pointer-events: none;
+}
+
+/* 33. GHI CHÚ KHI GHÉ ĐỊA ĐIỂM*/
+.journey-visit-note {
+  display: block;
+
+  margin-top: 2px;
+
+  color: var(--journey-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* 34. THÔNG TIN DI CHUYỂN*/
+.journey-movement-information {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.journey-movement-information:empty {
+  display: none;
+}
+
+.journey-location-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.journey-location-label {
+  flex-shrink: 0;
+
+  color: var(--journey-muted);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.journey-location-name {
+  flex: 1;
+
+  min-width: 0;
+
+  color: var(--journey-text);
+
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+/* 35. THÔNG SỐ TỪNG CHẶNG*/
+.journey-step-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 3px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-step-metrics:empty {
+  display: none;
+}
+
+.journey-step-metric {
+  display: inline-flex;
+  align-items: center;
+
+  max-width: 100%;
+
+  padding: 3px 8px;
+
+  background: var(--step-background);
+
+  border-radius: 6px;
+
+  color: var(--step-color);
+
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.journey-step-distance,
+.journey-step-time {
+  white-space: normal;
+}
+
+/* 36. DI CHUYỂN ĐƯỜNG BỘ*/
+.journey-step[data-type="travel"] {
+  --step-color: var(--journey-primary-dark);
+  --step-background: var(--journey-selected);
+  --step-border: var(--journey-border);
+}
+
+/* Ô tô */
+.journey-overview[data-vehicle="car"] .journey-step[data-type="travel"] {
+  --step-color: var(--journey-bus);
+  --step-background: var(--journey-bus-background);
+  --step-border: var(--journey-bus-border);
+}
+
+/* Xe máy */
+.journey-overview[data-vehicle="motorcycle"] .journey-step[data-type="travel"] {
+  --step-color: var(--journey-primary-dark);
+  --step-background: var(--journey-selected);
+  --step-border: var(--journey-border);
+}
+
+/* Xe đạp */
+.journey-overview[data-vehicle="bicycle"] .journey-step[data-type="travel"] {
+  --step-color: var(--journey-bicycle);
+  --step-background: var(--journey-bicycle-background);
+  --step-border: var(--journey-bicycle-border);
+}
+
+/* Đi bộ */
+.journey-overview[data-vehicle="walking"] .journey-step[data-type="travel"] {
+  --step-color: var(--journey-walking);
+  --step-background: var(--journey-walking-background);
+  --step-border: var(--journey-walking-border);
+}
+
+/* 37. ĐI BỘ TRONG HÀNH TRÌNH XE BUÝT*/
+.journey-step[data-type="walk"] {
+  --step-color: var(--journey-walking);
+  --step-background: var(--journey-walking-background);
+  --step-border: var(--journey-walking-border);
+}
+
+/* Đường nối nét đứt biểu thị đi bộ. */
+.journey-step[data-type="walk"]:not(:last-child)::before {
+  width: 0;
+
+  background: transparent;
+
+  border-left: 2px dashed var(--step-border);
+}
+
+/* 38. LÊN XE, ĐI XE VÀ XUỐNG XE*/
+.journey-step[data-type="board"],
+.journey-step[data-type="ride"],
+.journey-step[data-type="alight"] {
+  --step-color: var(--journey-bus);
+  --step-background: var(--journey-bus-background);
+  --step-border: var(--journey-bus-border);
+  --step-surface: var(--journey-bus-surface);
+}
+
+.journey-step[data-type="board"] .journey-step-content,
+.journey-step[data-type="alight"] .journey-step-content {
+  padding: 9px 10px;
+
+  background: var(--step-surface);
+
+  border-color: var(--step-border);
+}
+
+/* 39. CHẶNG ĐI XE BUÝT*/
+.journey-step[data-type="ride"] .journey-step-content {
+  padding: 10px;
+
+  background: var(--step-surface);
+
+  border: 1px solid var(--step-border);
+  border-left: 3px solid var(--journey-bus);
+}
+
+.journey-step[data-type="ride"]:not(:last-child)::before {
+  background: var(--journey-bus-border);
+}
+
+/* 40. SỐ HIỆU TUYẾN XE BUÝT*/
+.journey-route-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 30px;
+  max-width: 100%;
+
+  padding: 4px 8px;
+
+  background: var(--journey-bus);
+
+  border-radius: 6px;
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.4;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+/* 41. TÊN TUYẾN XE BUÝT*/
+.journey-bus-route-name {
+  display: block;
+
+  min-width: 0;
+
+  margin: 1px 0;
+
+  color: var(--journey-bus);
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* 42. TÊN TRẠM XE BUÝT*/
+.journey-station-name {
+  display: block;
+
+  min-width: 0;
+
+  color: var(--journey-text);
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* 43. THỜI GIAN CHỜ XE*/
+.journey-waiting-information {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+
+  min-width: 0;
+
+  margin-top: 4px;
+  padding: 7px 9px;
+
+  background: var(--journey-warning-background);
+
+  border: 1px solid var(--journey-warning-border);
+  border-radius: var(--journey-radius-small);
+
+  color: var(--journey-warning);
+}
+
+.journey-waiting-label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.journey-waiting-value {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.5;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* 44. SỐ TRẠM XE BUÝT*/
+.journey-bus-stop-count {
+  display: inline-flex;
+  align-items: center;
+
+  max-width: 100%;
+
+  padding: 3px 8px;
+
+  background: var(--journey-bus-background);
+
+  border-radius: 6px;
+
+  color: var(--journey-bus);
+
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* 45. CHUYỂN TUYẾN XE BUÝT*/
+.journey-step[data-type="transfer"] {
+  --step-color: var(--journey-transfer);
+  --step-background: var(--journey-transfer-background);
+  --step-border: var(--journey-transfer-border);
+  --step-surface: var(--journey-transfer-surface);
+}
+
+.journey-step[data-type="transfer"] .journey-step-content {
+  padding: 9px 10px;
+
+  background: var(--step-surface);
+
+  border-color: var(--step-border);
+}
+
+.journey-step[data-type="transfer"]:not(:last-child)::before {
+  width: 0;
+
+  background: transparent;
+
+  border-left: 2px dashed var(--step-border);
+}
+
+/* 46. CẢNH BÁO DỮ LIỆU ƯỚC TÍNH*/
+.journey-step-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 4px;
+  padding: 8px;
+
+  background: var(--journey-warning-background);
+
+  border: 1px solid var(--journey-warning-border);
+  border-radius: var(--journey-radius-small);
+
+  color: var(--journey-warning);
+}
+
+.journey-warning-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 17px;
+
+  width: 17px;
+  height: 17px;
+
+  margin-top: 1px;
+
+  border: 1px solid currentColor;
+  border-radius: 50%;
+
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.journey-warning-text {
+  flex: 1;
+
+  min-width: 0;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* 47. HÌNH HỌC TUYẾN ƯỚC TÍNH*/
+.journey-step[data-estimated="true"] .journey-step-content {
+  border-left-style: dashed;
+}
+
+.journey-geometry-warning {
+  grid-column: 1 / -1;
+
+  min-width: 0;
+
+  padding: 8px 9px;
+
+  background: var(--journey-warning-background);
+
+  border: 1px solid var(--journey-warning-border);
+  border-radius: var(--journey-radius-small);
+
+  color: var(--journey-warning);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* 48. GHI CHÚ CUỐI HÀNH TRÌNH*/
+.journey-notes {
+  width: 100%;
+  min-width: 0;
+
+  padding-top: 12px;
+
+  border-top: 1px dashed var(--journey-border);
+}
+
+.journey-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0 0 0 16px;
+
+  list-style: disc;
+}
+
+.journey-note {
+  margin: 0;
+  padding: 0;
+
+  color: var(--journey-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+.journey-note::marker {
+  color: var(--journey-primary);
+}
+
+/* 49. TRƯỜNG HỢP THIẾU DỮ LIỆU */
+.journey-empty-message {
+  min-width: 0;
+
+  margin: 0;
+  padding: 10px;
+
+  background: var(--journey-selected);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-small);
+
+  color: var(--journey-muted);
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  list-style: none;
+}
+
+/* 50. KHUNG THÔNG TIN DẪN ĐƯỜNG*/
+.journey-navigation-information {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 12px;
+
+  background: var(--journey-surface);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-medium);
+}
+
+/* 51. TIÊU ĐỀ DẪN ĐƯỜNG*/
+.journey-navigation-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.journey-navigation-title {
+  flex: 1;
+
+  min-width: 0;
+
+  color: var(--journey-success);
+
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* 52. CHỈ BÁO GPS*/
+.journey-navigation-indicator {
+  position: relative;
+
+  display: block;
+
+  flex: 0 0 9px;
+
+  width: 9px;
+  height: 9px;
+
+  background: var(--journey-success);
+
+  border-radius: 50%;
+}
+
+.journey-navigation-indicator::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -4px;
+
+  border: 1px solid var(--journey-success);
+  border-radius: 50%;
+
+  animation: journey-navigation-pulse 2s ease-out infinite;
+
+  pointer-events: none;
+}
+
+@keyframes journey-navigation-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.8);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* 53. THỐNG KÊ DẪN ĐƯỜNG*/
+.journey-navigation-summary {
+  gap: 8px;
+}
+
+.journey-navigation-summary .journey-summary-item {
+  justify-content: space-between;
+
+  min-height: 72px;
+
+  padding: 9px 10px;
+
+  background: var(--journey-background);
+
+  border: 1px solid var(--journey-border);
+  border-radius: var(--journey-radius-small);
+}
+
+.journey-navigation-summary .journey-summary-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.journey-navigation-summary .journey-summary-value {
+  color: var(--journey-primary-dark);
+
+  font-size: 20px;
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* 54. ĐÃ ĐẾN ĐIỂM ĐẾN*/
+.journey-navigation-information.is-arrived {
+  background: var(--journey-success-background);
+
+  border-color: var(--journey-success-border);
+}
+
+.journey-navigation-information.is-arrived
+  .journey-navigation-indicator::after {
+  animation: none;
+  display: none;
+}
+
+.journey-navigation-information.is-arrived .journey-summary-item {
+  background: var(--journey-surface);
+
+  border-color: var(--journey-success-border);
+}
+
+.journey-navigation-information.is-arrived .journey-summary-value {
+  color: var(--journey-success);
+}
+
+/* 55. NHÃN TRẠNG THÁI HƯỚNG DẪN*/
+.journey-step-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+
+  max-width: 100%;
+
+  margin-top: 4px;
+  padding: 3px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* 56. BƯỚC ĐÃ HOÀN THÀNH*/
+.journey-step.is-completed .journey-step-icon {
+  background: var(--journey-success-background);
+
+  border-color: var(--journey-success-border);
+
+  color: var(--journey-success);
+}
+
+.journey-step.is-completed .journey-step-icon::after {
+  content: "✓";
+
+  position: absolute;
+
+  right: -4px;
+  bottom: -4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 17px;
+  height: 17px;
+
+  background: var(--journey-success);
+
+  border: 2px solid var(--journey-surface);
+  border-radius: 50%;
+
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.journey-step.is-completed .journey-step-content {
+  background: var(--journey-success-background);
+
+  border-color: var(--journey-success-border);
+
+  padding: 9px 10px;
+}
+
+.journey-step.is-completed .journey-step-title {
+  color: var(--journey-success);
+}
+
+.journey-step.is-completed:not(:last-child)::before {
+  background: var(--journey-success-border);
+
+  border-color: var(--journey-success-border);
+}
+
+.journey-step-status[data-status="completed"] {
+  background: var(--journey-success-background);
+
+  border-color: var(--journey-success-border);
+
+  color: var(--journey-success);
+}
+
+.journey-step-status[data-status="completed"]::before {
+  content: "✓";
+
+  font-weight: 900;
+}
+
+/* 57. BƯỚC ĐANG THỰC HIỆN*/
+.journey-step.is-current .journey-step-icon {
+  background: var(--journey-selected);
+
+  border: 2px solid var(--journey-primary-dark);
+
+  color: var(--journey-primary-dark);
+
+  box-shadow: 0 0 0 3px var(--journey-border-light);
+}
+
+.journey-step.is-current .journey-step-content {
+  padding: 10px;
+
+  background: var(--journey-selected);
+
+  border: 1px solid var(--journey-primary);
+  border-left: 3px solid var(--journey-primary-dark);
+}
+
+.journey-step.is-current .journey-step-title {
+  color: var(--journey-primary-dark);
+
+  font-weight: 900;
+}
+
+.journey-step-status[data-status="current"] {
+  background: var(--journey-primary-dark);
+
+  border-color: var(--journey-primary-dark);
+
+  color: #ffffff;
+}
+
+.journey-step-status[data-status="current"]::before {
+  content: "●";
+
+  font-size: 8px;
+}
+
+/* 58. BƯỚC SẮP TỚI*/
+.journey-step.is-upcoming .journey-step-icon {
+  border-style: dashed;
+}
+
+.journey-step-status[data-status="upcoming"] {
+  background: var(--journey-background);
+
+  border-color: var(--journey-border);
+
+  color: var(--journey-muted);
+}
+
+/* Không giảm opacity toàn bộ bước để bảo đảm nội dung vẫn dễ đọc. */
+/* 59. VỊ TRÍ CUỘN HƯỚNG DẪN*/
+.journey-step {
+  scroll-margin-top: 12px;
+  scroll-margin-bottom: 12px;
+}
+
+/* 60. HIỆU ỨNG MỞ CHI TIẾT*/
+.journey-overview.is-expanded .journey-details-content:not([hidden]) {
+  animation: journey-details-appear 0.2s ease-out both;
+}
+
+@keyframes journey-details-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 61. GIAO DIỆN LAPTOP*/
+@media (min-width: 1024px) {
+  .journey-overview {
+    padding: 14px;
+  }
+
+  .journey-title {
+    font-size: 21px;
+  }
+
+  .journey-summary-primary .journey-summary-value {
+    font-size: 23px;
+  }
+}
+
+/* 62. LAPTOP CÓ MÀN HÌNH THẤP*/
+@media (min-width: 1024px) and (max-height: 800px) {
+  #journey-details-container {
+    --journey-gap: 9px;
+  }
+
+  .journey-overview {
+    padding: 11px;
+  }
+
+  .journey-title {
+    font-size: 19px;
+  }
+
+  .journey-header-icon {
+    flex-basis: 38px;
+
+    width: 38px;
+    height: 38px;
+  }
+
+  .journey-summary-primary .journey-summary-item {
+    min-height: 70px;
+
+    padding: 9px 10px;
+  }
+
+  .journey-summary-primary .journey-summary-value {
+    font-size: 21px;
+  }
+
+  .journey-details-content {
+    gap: 11px;
+  }
+
+  .journey-step {
+    padding-bottom: 12px;
+  }
+}
+
+/* 63. GIAO DIỆN MÁY TÍNH BẢNG*/
+@media (max-width: 1023px) {
+  .journey-overview {
+    padding: 13px;
+  }
+
+  .journey-summary-primary .journey-summary-value {
+    font-size: 23px;
+  }
+
+  .journey-step {
+    --step-icon-size: 36px;
+  }
+}
+
+/* 64. GIAO DIỆN ĐIỆN THOẠI*/
+@media (max-width: 600px) {
+  #journey-details-container {
+    --journey-gap: 10px;
+
+    font-size: 13px;
+  }
+
+  .journey-overview {
+    padding: 11px;
+
+    border-radius: 14px;
+  }
+
+  .journey-header {
+    gap: 8px;
+  }
+
+  .journey-title {
+    font-size: 19px;
+  }
+
+  .journey-header-icon {
+    flex-basis: 38px;
+
+    width: 38px;
+    height: 38px;
+
+    padding: 4px;
+  }
+
+  .journey-metadata {
+    gap: 5px;
+  }
+
+  .journey-metadata-item {
+    padding: 4px 8px;
+
+    font-size: 11px;
+  }
+
+  .journey-summary {
+    gap: 7px;
+  }
+
+  .journey-summary-primary .journey-summary-item {
+    min-height: 75px;
+
+    padding: 9px;
+  }
+
+  .journey-summary-primary .journey-summary-label {
+    font-size: 12px;
+  }
+
+  .journey-summary-primary .journey-summary-value {
+    font-size: 21px;
+  }
+
+  .journey-details-toggle {
+    min-height: 44px;
+
+    padding: 9px 10px;
+
+    font-size: 13px;
+  }
+
+  .journey-details-content {
+    gap: 12px;
+  }
+
+  .journey-summary-secondary {
+    gap: 0 10px;
+
+    padding: 3px 10px;
+  }
+
+  .journey-summary-secondary .journey-summary-item {
+    padding: 9px 0;
+  }
+
+  .journey-summary-secondary .journey-summary-value {
+    font-size: 15px;
+  }
+
+  .journey-step {
+    --step-icon-size: 34px;
+
+    gap: 8px;
+
+    padding-bottom: 13px;
+  }
+
+  .journey-step-icon {
+    padding: 4px;
+
+    font-size: 17px;
+  }
+
+  .journey-step-title,
+  .journey-place-name {
+    font-size: 13px;
+  }
+
+  .journey-step-content {
+    gap: 4px;
+  }
+
+  .journey-location-row,
+  .journey-station-name,
+  .journey-bus-route-name {
+    font-size: 12px;
+  }
+
+  .journey-step-metric,
+  .journey-bus-stop-count {
+    padding: 3px 6px;
+
+    font-size: 11px;
+  }
+
+  .journey-route-badge {
+    padding: 3px 7px;
+
+    font-size: 11px;
+  }
+
+  .journey-navigation-information {
+    gap: 8px;
+
+    padding: 10px;
+  }
+
+  .journey-navigation-summary .journey-summary-item {
+    min-height: 65px;
+
+    padding: 8px;
+  }
+
+  .journey-navigation-summary .journey-summary-value {
+    font-size: 18px;
+  }
+
+  .journey-note {
+    font-size: 11px;
+  }
+}
+
+/* 65. ĐIỆN THOẠI MÀN HÌNH NHỎ*/
+@media (max-width: 360px) {
+  .journey-overview {
+    padding: 9px;
+  }
+
+  .journey-title {
+    font-size: 18px;
+  }
+
+  .journey-summary-primary .journey-summary-value {
+    font-size: 18px;
+  }
+
+  .journey-summary-primary .journey-summary-item {
+    min-height: 70px;
+
+    padding: 8px;
+  }
+
+  .journey-step {
+    --step-icon-size: 30px;
+
+    gap: 7px;
+  }
+
+  .journey-step-icon {
+    padding: 3px;
+
+    font-size: 15px;
+  }
+
+  .journey-stop-number {
+    min-width: 17px;
+    height: 17px;
+
+    font-size: 9px;
+  }
+
+  .journey-step[data-type="start"] .journey-step-content,
+  .journey-step[data-type="end"] .journey-step-content,
+  .journey-step[data-type="intermediate"] .journey-step-content,
+  .journey-step[data-type="board"] .journey-step-content,
+  .journey-step[data-type="ride"] .journey-step-content,
+  .journey-step[data-type="alight"] .journey-step-content,
+  .journey-step[data-type="transfer"] .journey-step-content,
+  .journey-step.is-current .journey-step-content,
+  .journey-step.is-completed .journey-step-content {
+    padding: 7px;
+  }
+
+  .journey-navigation-summary .journey-summary-value {
+    font-size: 16px;
+  }
+}
+
+/* 66. MÀN HÌNH RẤT HẸP*/
+@media (max-width: 300px) {
+  .journey-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journey-summary-secondary .journey-summary-item {
+    border-bottom: 1px solid var(--journey-border-light);
+  }
+
+  .journey-summary-secondary .journey-summary-item:last-child {
+    border-bottom: none;
+  }
+
+  .journey-summary-primary .journey-summary-item,
+  .journey-navigation-summary .journey-summary-item {
+    min-height: 0;
+  }
+}
+
+/* 67. THIẾT BỊ CẢM ỨNG*/
+@media (pointer: coarse) {
+  .journey-details-toggle {
+    min-height: 44px;
+
+    touch-action: manipulation;
+  }
+}
+
+/* 68. HỖ TRỢ GIẢM CHUYỂN ĐỘNG*/
+@media (prefers-reduced-motion: reduce) {
+  #journey-details-container *,
+  #journey-details-container *::before,
+  #journey-details-container *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 69. HỖ TRỢ ĐỘ TƯƠNG PHẢN CAO*/
+@media (prefers-contrast: more) {
+  .journey-overview,
+  .journey-summary-primary .journey-summary-item,
+  .journey-summary-secondary,
+  .journey-details-toggle,
+  .journey-step-icon,
+  .journey-navigation-information {
+    border-color: currentColor;
+  }
+
+  .journey-step.is-current .journey-step-content {
+    outline: 2px solid var(--journey-primary-dark);
+  }
+
+  .journey-note,
+  .journey-place-address,
+  .journey-summary-label {
+    color: var(--journey-text);
+  }
+}
+
+/* 70. HỖ TRỢ FORCED COLORS*/
+@media (forced-colors: active) {
+  .journey-step:not(:last-child)::before {
+    background: CanvasText;
+  }
+
+  .journey-step[data-type="walk"]:not(:last-child)::before,
+  .journey-step[data-type="transfer"]:not(:last-child)::before {
+    background: transparent;
+
+    border-color: CanvasText;
+  }
+
+  .journey-step.is-current .journey-step-content {
+    outline: 2px solid Highlight;
+  }
+
+  .journey-navigation-indicator {
+    background: Highlight;
+  }
+
+  .journey-stop-number,
+  .journey-route-badge,
+  .journey-step-status {
+    border: 1px solid ButtonText;
+  }
+
+  .journey-details-toggle:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* 71. BẢO ĐẢM TƯƠNG THÍCH VỚI KHUNG HIỂN THỊ CHÍNH */
+#journey-details-container .journey-overview,
+#journey-details-container .journey-details-content,
+#journey-details-container .journey-timeline {
+  max-width: 100%;
+}
+
+#journey-details-container button {
+  font-family: inherit;
+}
+
+/* Không tạo thanh cuộn riêng bên trong chi tiết hành trình.
+   Việc cuộn được quản lý bởi khung tìm đường trong main.css. */

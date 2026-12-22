@@ -12,6 +12,8 @@
     "vite": "^8.3.6"
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "firebase": "^13.5.0",
+    "leaflet": "^1.9.4",
+    "leaflet-rotate": "^0.6.2"
   }
 }
