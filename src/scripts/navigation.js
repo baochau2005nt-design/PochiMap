@@ -6832,3 +6832,32 @@ export function destroyNavigationUI() {
 
   navigationUIInitialized = false;
 }
+
+// THU GỌN VÀ MỞ RỘNG BẢNG DẪN ĐƯỜNG
+const navigationCollapsePanel = document.getElementById("navigation-panel");
+
+const navigationCollapseButton = document.getElementById(
+  "toggle-navigation-panel",
+);
+
+if (navigationCollapsePanel && navigationCollapseButton) {
+  navigationCollapseButton.addEventListener("click", () => {
+    const collapsed = navigationCollapsePanel.classList.toggle("is-collapsed");
+
+    const isEnglish = document.documentElement.lang === "en";
+
+    const label = collapsed
+      ? isEnglish
+        ? "Expand navigation panel"
+        : "Mở rộng bảng dẫn đường"
+      : isEnglish
+        ? "Collapse navigation panel"
+        : "Thu gọn bảng dẫn đường";
+
+    navigationCollapseButton.setAttribute("aria-expanded", String(!collapsed));
+
+    navigationCollapseButton.setAttribute("aria-label", label);
+
+    navigationCollapseButton.title = label;
+  });
+}

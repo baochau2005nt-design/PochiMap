@@ -4731,3 +4731,95 @@ summary:focus-visible,
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+/* THU GỌN BẢNG DẪN ĐƯỜNG */
+
+#navigation-panel .navigation-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#navigation-panel .navigation-header h3 {
+  flex: 1;
+  margin: 0;
+}
+
+.navigation-toggle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.navigation-toggle-button svg {
+  transition: transform 0.2s ease;
+}
+
+/* Trạng thái thu gọn */
+
+#navigation-panel.is-collapsed .navigation-instruction,
+#navigation-panel.is-collapsed .navigation-status,
+#navigation-panel.is-collapsed .navigation-controls,
+#navigation-panel.is-collapsed .navigation-gps-status {
+  display: none !important;
+}
+
+#navigation-panel.is-collapsed .navigation-toggle-button svg {
+  transform: rotate(180deg);
+}
+
+#navigation-panel.is-collapsed .navigation-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 4px 0 0;
+}
+
+#navigation-panel.is-collapsed .navigation-metric {
+  font-size: 13px;
+}
+
+/* Tối ưu kích thước trên điện thoại */
+
+@media (max-width: 768px) {
+  #navigation-panel {
+    box-sizing: border-box;
+    width: calc(100% - 24px);
+    max-width: 360px;
+    padding: 12px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  #navigation-panel .navigation-header h3 {
+    font-size: 17px;
+  }
+
+  #navigation-panel .navigation-instruction {
+    padding: 10px;
+  }
+
+  #navigation-panel .navigation-metric,
+  #navigation-panel .navigation-status {
+    font-size: 13px;
+  }
+
+  #navigation-panel .navigation-controls button {
+    font-size: 13px;
+    padding: 8px 10px;
+    min-height: 40px;
+  }
+
+  #navigation-panel.is-collapsed {
+    padding: 8px 12px;
+  }
+}
